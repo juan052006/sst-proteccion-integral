@@ -1,0 +1,222 @@
+const PELIGROS = [
+ {
+  "n": 1,
+  "tipo": "Biomecánico",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Desarrollo Web y Sistemas",
+  "antes": "Postura prolongada y forzada de cuello y espalda alta.",
+  "atel": "Cervicalgia, dorsalgia y fatiga muscular crónica.",
+  "despues": "Instalación de brazo articulado ajustable que alinea el borde superior del monitor a la altura de los ojos.",
+  "control": "Control de ingeniería"
+ },
+ {
+  "n": 2,
+  "tipo": "Biomecánico",
+  "sub": "",
+  "nivel": "Alto",
+  "area": "Comercial (Asesores)",
+  "antes": "Movimientos repetitivos y postura forzada en miembros superiores.",
+  "atel": "Síndrome del túnel carpiano y tendinitis de muñeca.",
+  "despues": "Dotación de teclado y mouse ergonómicos verticales con apoyamuñecas acolchado y pausas activas programadas.",
+  "control": "Control de ingeniería y administrativo"
+ },
+ {
+  "n": 3,
+  "tipo": "Biomecánico",
+  "sub": "",
+  "nivel": "Alto",
+  "area": "Operaciones y Archivo",
+  "antes": "Manipulación manual de cargas sin técnica ni ayuda mecánica.",
+  "atel": "Lumbalgia aguda, hernia discal o esguince lumbar.",
+  "despues": "Implementación de carro transportador de plataforma y estanterías a altura media para evitar levantamiento desde piso.",
+  "control": "Control de ingeniería"
+ },
+ {
+  "n": 4,
+  "tipo": "Biomecánico",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Administrativa y Financiera",
+  "antes": "Mobiliario no ergonómico en jornada sedentaria de 8 horas.",
+  "atel": "Trastornos osteomusculares lumbares y fatiga postural.",
+  "despues": "Sustitución por silla ergonómica certificada con soporte lumbar regulable, apoyabrazos 3D y reposapiés.",
+  "control": "Sustitución"
+ },
+ {
+  "n": 5,
+  "tipo": "Físico",
+  "sub": "Iluminación",
+  "nivel": "Medio",
+  "area": "Desarrollo Web y Sistemas",
+  "antes": "Iluminación deficiente por contraste excesivo y reflejo directo.",
+  "atel": "Síndrome visual informático (SVI), cefalea y ardor ocular.",
+  "despues": "Reubicación perpendicular a la ventana, instalación de persianas blackout microperforadas y luminarias LED difusas.",
+  "control": "Control de ingeniería"
+ },
+ {
+  "n": 6,
+  "tipo": "Físico",
+  "sub": "Ruido",
+  "nivel": "Medio",
+  "area": "Servicio al Cliente y Comercial",
+  "antes": "Ruido ambiental continuo que interfiere con la concentración.",
+  "atel": "Fatiga auditiva, disfonía por esfuerzo vocal y estrés.",
+  "despues": "Instalación de paneles fonoabsorbentes entre puestos y entrega de diademas con cancelación de ruido.",
+  "control": "Control de ingeniería y EPP"
+ },
+ {
+  "n": 7,
+  "tipo": "Físico",
+  "sub": "Temperatura",
+  "nivel": "Bajo",
+  "area": "Técnica y Siniestros",
+  "antes": "Disconfort térmico por acumulación de calor y aire viciado.",
+  "atel": "Somnolencia, cefalea y disminución del rendimiento cognitivo.",
+  "despues": "Mantenimiento preventivo del sistema de climatización y regulación de temperatura entre 20 °C y 22 °C.",
+  "control": "Control de ingeniería"
+ },
+ {
+  "n": 8,
+  "tipo": "Condiciones de seguridad",
+  "sub": "Eléctrico",
+  "nivel": "Alto",
+  "area": "Desarrollo Web y Sistemas",
+  "antes": "Sobrecarga eléctrica y cables expuestos al contacto accidental.",
+  "atel": "Electrocución, quemaduras por arco eléctrico o incendio.",
+  "despues": "Eliminación de regletas en cascada, instalación de circuito regulado con polo a tierra y bandeja organizadora metálica.",
+  "control": "Eliminación y control de ingeniería"
+ },
+ {
+  "n": 9,
+  "tipo": "Condiciones de seguridad",
+  "sub": "Locativo",
+  "nivel": "Alto",
+  "area": "Operaciones y Archivo",
+  "antes": "Obstrucción de vías de circulación y rutas de evacuación.",
+  "atel": "Caídas al mismo nivel, contusiones y atrapamiento en emergencia.",
+  "despues": "Retiro inmediato de cajas hacia cuarto de archivo, demarcación amarilla de pasillos y auditoría semanal de orden y aseo.",
+  "control": "Eliminación y control administrativo"
+ },
+ {
+  "n": 10,
+  "tipo": "Condiciones de seguridad",
+  "sub": "Locativo",
+  "nivel": "Medio",
+  "area": "Recepción y Servicio al Cliente",
+  "antes": "Superficie irregular y resbaladiza en zona de alto tránsito.",
+  "atel": "Tropezones, esguinces de tobillo o fracturas por caída.",
+  "despues": "Reparación estructural de la baldosa y colocación de cinta antideslizante en bordes de acceso.",
+  "control": "Eliminación"
+ },
+ {
+  "n": 11,
+  "tipo": "Condiciones de seguridad",
+  "sub": "Mecánico",
+  "nivel": "Alto",
+  "area": "Administrativa y Archivo",
+  "antes": "Contacto con herramienta cortante sin protección mecánica.",
+  "atel": "Heridas cortantes o amputación parcial en dedos.",
+  "despues": "Sustitución por guillotina rotativa encapsulada con guarda acrílica y bloqueo automático de cuchilla.",
+  "control": "Sustitución"
+ },
+ {
+  "n": 12,
+  "tipo": "Condiciones de seguridad",
+  "sub": "Incendio",
+  "nivel": "Alto",
+  "area": "Técnica y Rack de Comunicaciones",
+  "antes": "Ausencia de equipo operativo para control inicial de conato de incendio.",
+  "atel": "Quemaduras graves e inhalación de humo ante cortocircuito.",
+  "despues": "Instalación de extintor Solkaflam / CO₂ vigente colgado a 1,50 m con señalética fotoluminiscente NTC 1461 despejada.",
+  "control": "Control de ingeniería y señalización"
+ },
+ {
+  "n": 13,
+  "tipo": "Condiciones de seguridad",
+  "sub": "Público",
+  "nivel": "Medio",
+  "area": "Servicio al Cliente y Cartera",
+  "antes": "Exposición a agresiones verbales, hurtos o conflictos con terceros.",
+  "atel": "Lesiones físicas o trauma psicológico agudo.",
+  "despues": "Control de acceso electrónico en recepción, cámaras de monitoreo y capacitación en manejo de clientes difíciles.",
+  "control": "Control de ingeniería y administrativo"
+ },
+ {
+  "n": 14,
+  "tipo": "Psicosocial",
+  "sub": "",
+  "nivel": "Alto",
+  "area": "Desarrollo Web y Sistemas",
+  "antes": "Alta carga mental, presión de tiempo y jornadas extendidas.",
+  "atel": "Síndrome de burnout, ansiedad, insomnio e hipertensión.",
+  "despues": "Implementación de tableros Kanban con límites de trabajo en curso, desconexión digital y pausas cognitivas.",
+  "control": "Control administrativo"
+ },
+ {
+  "n": 15,
+  "tipo": "Psicosocial",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Comercial",
+  "antes": "Estilo de mando y exigencia emocional que afecta el clima laboral.",
+  "atel": "Estrés laboral crónico y deterioro de la salud mental.",
+  "despues": "Aplicación de batería de riesgo psicosocial (Res. 2646/2008), talleres de liderazgo y activación del Comité de Convivencia.",
+  "control": "Control administrativo"
+ },
+ {
+  "n": 16,
+  "tipo": "Biológico",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Operaciones y Archivo",
+  "antes": "Inhalación y contacto con esporas de hongos, ácaros y polvo orgánico.",
+  "atel": "Rinitis alérgica, asma ocupacional y dermatitis de contacto.",
+  "despues": "Digitalización progresiva del archivo, limpieza con aspiradora HEPA y uso de guantes de nitrilo y tapabocas N95.",
+  "control": "Sustitución y EPP"
+ },
+ {
+  "n": 17,
+  "tipo": "Biológico",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Recepción y Atención al Público",
+  "antes": "Exposición a virus y bacterias respiratorias por contacto cercano.",
+  "atel": "Infecciones respiratorias agudas contagiosas.",
+  "despues": "Instalación de puntos de desinfección de manos, ventilación cruzada permanente y protocolo de autocuidado.",
+  "control": "Control administrativo"
+ },
+ {
+  "n": 18,
+  "tipo": "Químico",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Cafetería y Cuarto de Aseo",
+  "antes": "Inhalación de vapores irritantes o ingestión/contacto accidental.",
+  "atel": "Irritación ocular y respiratoria o quemaduras químicas en piel.",
+  "despues": "Sustitución por limpiadores biodegradables certificados, etiquetado SGA y almacenamiento en gabinete ventilado con FDS.",
+  "control": "Sustitución y control administrativo"
+ },
+ {
+  "n": 19,
+  "tipo": "Químico",
+  "sub": "",
+  "nivel": "Medio",
+  "area": "Administrativa y Fotocopiado",
+  "antes": "Dispersión de material particulado fino y compuestos orgánicos volátiles.",
+  "atel": "Irritación de vías respiratorias superiores y alergias cutáneas.",
+  "despues": "Traslado de la impresora a cuarto técnico ventilado y uso de guantes y mascarilla durante el cambio de cartuchos.",
+  "control": "Control de ingeniería y EPP"
+ },
+ {
+  "n": 20,
+  "tipo": "Fenómenos naturales",
+  "sub": "",
+  "nivel": "Alto",
+  "area": "Todas las Áreas (Bogotá D.C.)",
+  "antes": "Volcamiento de mobiliario pesado durante movimiento telúrico.",
+  "atel": "Aplastamiento, traumatismos craneoencefálicos y fracturas.",
+  "despues": "Anclaje estructural de estanterías a pared, bases antideslizantes en monitores, plan de evacuación y simulacros semestrales.",
+  "control": "Control de ingeniería y administrativo"
+ }
+];

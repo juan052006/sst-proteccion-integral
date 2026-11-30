@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Plano Arquitectónico 3D Editable — Aseguradora Protección Integral S.A.S.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    // Carga robusta de Three.js con respaldo automático si falla el CDN principal
+    window.__threeReady = false;
+    function onThreeLoaded() {
+      window.__threeReady = true;
+      if (typeof window.__bootApp3D === "function") {
+        window.__bootApp3D();
+      }
+    }
+    function loadFallbackThree() {
+      if (window.THREE) {
+        onThreeLoaded();
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
+      s.onload = onThreeLoaded;
+      s.onerror = function () {
+        if (typeof window.__showBootError === "function") {
+          window.__showBootError("No se pudo descargar Three.js ni desde cdnjs ni desde jsdelivr. Verifica tu conexión a internet al abrir el archivo.");
+        }
+      };
+      document.head.appendChild(s);
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="onThreeLoaded()" onerror="loadFallbackThree()"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #dbeafe;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #scene-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #canvas3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .floating-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      white-space: nowrap;
+    }
+    .floating-tag:hover {
+      transform: translate(-50%, -105%) scale(1.04);
+      z-index: 25;
+    }
+    .desk-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+    .desk-tag:hover {
+      transform: translate(-50%, -105%) scale(1.04);
+      z-index: 24;
+    }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body>
+  <div id="scene-container">
+    <!-- Lienzo principal WebGL 3D -->
+    <canvas id="canvas3d"></canvas>
+
+    <!-- Capa de etiquetas flotantes sincronizadas -->
+    <div id="labels-layer"></div>
+
+    <!-- Barra superior de herramientas -->
+    <header class="fixed top-2 left-2 right-2 z-30 flex flex-wrap items-center justify-between gap-2 bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg rounded-2xl px-3 py-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center font-black text-sm shadow-sm shrink-0">
+          PI
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+            Aseguradora Protección Integral S.A.S.
+          </div>
+          <div id="header-subtitle" class="text-[11px] text-slate-600 font-medium truncate">
+            Maqueta 3D Casa-Oficina • 6 Áreas • 12 Puestos Activos • Baño y Señalización
+          </div>
+        </div>
+      </div>
+
+      <!-- Botonera de vistas, visualización, edición y eliminación -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="setCameraPreset('iso')"
+          class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+          Maqueta 3D
+        </button>
+        <button type="button" onclick="setCameraPreset('top')"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition">
+          Planta Arriba
+        </button>
+        <button type="button" onclick="setCameraPreset('front')"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition">
+          Vista Frontal
+        </button>
+        <button id="btnWalls" type="button" onclick="toggleWallHeight()"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition">
+          Muros: Bajos
+        </button>
+        <button id="btnFloatLabels" type="button" onclick="toggleFloatingLabels()"
+          class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold border border-indigo-200 transition">
+          Etiquetas: ON
+        </button>
+        <button id="btnFloorSigns" type="button" onclick="toggleFloorSigns()"
+          class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-300 transition">
+          Señales Piso: ON
+        </button>
+        <button id="btnMoveDesk" type="button" onclick="toggleMoveDeskMode()"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold border border-amber-300 transition">
+          Mover Escritorio: OFF
+        </button>
+        <button id="btnDeleteMode" type="button" onclick="toggleDeleteMode()"
+          class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-300 transition">
+          Modo Eliminar: OFF
+        </button>
+        <button id="btnUndo" type="button" onclick="undoLastAction()" disabled
+          class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold border border-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          Deshacer (Ctrl+Z)
+        </button>
+        <button type="button" onclick="toggleExportModal(true)"
+          class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+          Exportar / Guardar
+        </button>
+        <button id="btnTogglePanel" type="button" onclick="toggleSidebar()"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          Editor
+        </button>
+      </div>
+    </header>
+
+    <!-- Notificación flotante tipo Toast -->
+    <div id="toast-banner"
+      class="fixed bottom-4 left-4 z-40 hidden max-w-md px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-semibold shadow-xl border border-slate-700">
+    </div>
+
+    <!-- Modal de Exportar / Guardar / Cargar JSON -->
+    <div id="export-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900">Exportar, Guardar o Cargar Plano</h2>
+          <button type="button" onclick="toggleExportModal(false)"
+            class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            ✕
+          </button>
+        </div>
+        <p class="text-xs text-slate-600">
+          Todos tus cambios se guardan automáticamente en este navegador. También puedes descargar una imagen PNG o un respaldo JSON editable.
+        </p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" onclick="exportPngSnapshot(); toggleExportModal(false);"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold text-left flex items-center justify-between">
+            <span>Descargar captura 3D en imagen (PNG)</span>
+            <span>PNG</span>
+          </button>
+          <button type="button" onclick="exportJsonFile(); toggleExportModal(false);"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold text-left flex items-center justify-between">
+            <span>Guardar respaldo editable (JSON)</span>
+            <span>JSON</span>
+          </button>
+          <label
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex items-center justify-between cursor-pointer">
+            <span>Cargar archivo JSON guardado previamente</span>
+            <span>ABRIR</span>
+            <input type="file" accept=".json,application/json" onchange="importJsonFile(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="resetDefaultProject(); toggleExportModal(false);"
+            class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold text-left flex items-center justify-between">
+            <span>Restablecer plano original (6 áreas y 12 cargos)</span>
+            <span>RESET</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla de error solo si WebGL o Three.js fallan -->
+    <div id="error-fallback"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/85 backdrop-blur-sm p-4">
+      <div class="max-w-lg w-full bg-white rounded-2xl shadow-2xl border border-rose-200 p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-lg">
+            !
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">No se pudo iniciar la escena 3D</h2>
+            <p class="text-xs text-slate-500">Diagnóstico técnico del navegador</p>
+          </div>
+        </div>
+        <pre id="error-details" class="text-xs bg-rose-50 text-rose-900 border border-rose-200 rounded-xl p-3 overflow-x-auto whitespace-pre-wrap"></pre>
+        <div class="flex justify-end">
+          <button type="button" onclick="location.reload()"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel lateral derecho editable -->
+    <aside id="sidebar-panel"
+      class="fixed top-16 right-2 bottom-2 z-30 w-[94vw] sm:w-[395px] bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl rounded-2xl flex flex-col overflow-hidden">
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
+        <button id="tabBtnAreas" type="button" onclick="switchTab('areas')"
+          class="py-2 px-2 rounded-xl text-xs font-bold bg-white text-blue-700 shadow-sm border border-slate-200">
+          Áreas (6)
+        </button>
+        <button id="tabBtnStaff" type="button" onclick="switchTab('staff')"
+          class="py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">
+          Cargos (12)
+        </button>
+        <button id="tabBtnSigns" type="button" onclick="switchTab('signs')"
+          class="py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">
+          Señales
+        </button>
+      </div>
+
+      <div id="sidebar-content" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-3"></div>
+
+      <div class="px-3 py-2 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+        <span>Arrastrar: Girar 360° • Rueda: Zoom</span>
+        <span>Clic derecho / 2 dedos: Mover</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS INICIALES: ASEGURADORA PROTECCIÓN INTEGRAL S.A.S.
+    // =========================================================================
+    const STORAGE_KEY = "prot_integral_sas_casa3d_v2";
+
+    const DEFAULT_DATA = {
+      company: {
+        name: "Aseguradora Protección Integral S.A.S.",
+        city: "Bogotá D.C., Colombia"
+      },
+      rooms: [
+        {
+          id: "gerencia",
+          name: "Gerencia",
+          shortLabel: "GERENCIA",
+          reportsTo: "Junta de socios",
+          floorColor: "#dbeafe",
+          accentColor: "#1e3a8a",
+          x: -8.5,
+          z: -4.8,
+          w: 6.4,
+          d: 6.0,
+          doorSide: "south"
+        },
+        {
+          id: "admin_fin",
+          name: "Administrativa y financiera",
+          shortLabel: "ADM. Y FINANCIERA",
+          reportsTo: "Gerente General",
+          floorColor: "#e0f2fe",
+          accentColor: "#0284c7",
+          x: -1.0,
+          z: -4.8,
+          w: 7.6,
+          d: 6.0,
+          doorSide: "south"
+        },
+        {
+          id: "web_sis",
+          name: "Desarrollo web y sistemas",
+          shortLabel: "DESARROLLO WEB",
+          reportsTo: "Gerente General",
+          floorColor: "#e0e7ff",
+          accentColor: "#4f46e5",
+          x: 7.5,
+          z: -4.8,
+          w: 8.4,
+          d: 6.0,
+          doorSide: "south"
+        },
+        {
+          id: "tecnica_sin",
+          name: "Técnica y siniestros",
+          shortLabel: "TÉCNICA Y SINIESTROS",
+          reportsTo: "Gerente General",
+          floorColor: "#fef3c7",
+          accentColor: "#d97706",
+          x: -8.5,
+          z: 4.5,
+          w: 6.4,
+          d: 6.4,
+          doorSide: "north"
+        },
+        {
+          id: "comercial",
+          name: "Comercial",
+          shortLabel: "COMERCIAL",
+          reportsTo: "Gerente General",
+          floorColor: "#dcfce7",
+          accentColor: "#15803d",
+          x: -1.0,
+          z: 4.5,
+          w: 7.6,
+          d: 6.4,
+          doorSide: "north"
+        },
+        {
+          id: "servicio_op",
+          name: "Servicio al cliente y operaciones",
+          shortLabel: "SERV. CLIENTE Y OP.",
+          reportsTo: "Gerente General",
+          floorColor: "#f3e8ff",
+          accentColor: "#7e22ce",
+          x: 7.5,
+          z: 4.5,
+          w: 8.4,
+          d: 6.4,
+          doorSide: "north"
+        }
+      ],
+      staff: [
+        {
+          id: "p1",
+          num: 1,
+          role: "Gerente General",
+          person: "Por asignar",
+          roomId: "gerencia",
+          boss: "Junta de socios",
+          functions: "Dirigir la empresa, aprobar estrategias, representar legalmente y tomar decisiones de negocio.",
+          desk: { x: -8.8, z: -5.6, rotY: 0, shirtColor: "#1e3a8a" }
+        },
+        {
+          id: "p2",
+          num: 2,
+          role: "Director(a) Administrativo(a) y Financiero(a)",
+          person: "Por asignar",
+          roomId: "admin_fin",
+          boss: "Gerente General",
+          functions: "Gestionar presupuesto, tesorería, compras, contabilidad y control financiero.",
+          desk: { x: -3.2, z: -5.4, rotY: 0, shirtColor: "#0369a1" }
+        },
+        {
+          id: "p3",
+          num: 3,
+          role: "Contador(a)",
+          person: "Por asignar",
+          roomId: "admin_fin",
+          boss: "Director(a) Administrativo(a) y Financiero(a)",
+          functions: "Registrar operaciones, preparar informes contables y apoyar obligaciones tributarias.",
+          desk: { x: -0.9, z: -5.4, rotY: 0, shirtColor: "#0284c7" }
+        },
+        {
+          id: "p4",
+          num: 4,
+          role: "Analista de Cartera y Pagos",
+          person: "Por asignar",
+          roomId: "admin_fin",
+          boss: "Director(a) Administrativo(a) y Financiero(a)",
+          functions: "Controlar recaudos, cartera de clientes, pagos a proveedores y conciliaciones.",
+          desk: { x: 1.4, z: -5.4, rotY: 0, shirtColor: "#0ea5e9" }
+        },
+        {
+          id: "p5",
+          num: 5,
+          role: "Director(a) Comercial",
+          person: "Por asignar",
+          roomId: "comercial",
+          boss: "Gerente General",
+          functions: "Definir metas de ventas, alianzas, canales comerciales y seguimiento de resultados.",
+          desk: { x: -3.1, z: 5.1, rotY: Math.PI, shirtColor: "#15803d" }
+        },
+        {
+          id: "p6",
+          num: 6,
+          role: "Asesor(a) Comercial de Seguros",
+          person: "Asesor(a) 1",
+          roomId: "comercial",
+          boss: "Director(a) Comercial",
+          functions: "Asesorar clientes, cotizar pólizas, gestionar renovaciones y cerrar negocios.",
+          desk: { x: -0.9, z: 5.1, rotY: Math.PI, shirtColor: "#16a34a" }
+        },
+        {
+          id: "p7",
+          num: 7,
+          role: "Asesor(a) Comercial de Seguros",
+          person: "Asesor(a) 2",
+          roomId: "comercial",
+          boss: "Director(a) Comercial",
+          functions: "Prospectar clientes, presentar productos y acompañar el proceso de contratación.",
+          desk: { x: 1.3, z: 5.1, rotY: Math.PI, shirtColor: "#22c55e" }
+        },
+        {
+          id: "p8",
+          num: 8,
+          role: "Director(a) Técnico(a) y de Siniestros",
+          person: "Por asignar",
+          roomId: "tecnica_sin",
+          boss: "Gerente General",
+          functions: "Supervisar suscripción, análisis técnico, documentación y seguimiento de siniestros.",
+          desk: { x: -9.8, z: 5.2, rotY: Math.PI, shirtColor: "#b45309" }
+        },
+        {
+          id: "p9",
+          num: 9,
+          role: "Analista de Riesgos y Siniestros",
+          person: "Por asignar",
+          roomId: "tecnica_sin",
+          boss: "Director(a) Técnico(a) y de Siniestros",
+          functions: "Evaluar riesgos, revisar reclamaciones y preparar conceptos técnicos.",
+          desk: { x: -7.1, z: 5.2, rotY: Math.PI, shirtColor: "#d97706" }
+        },
+        {
+          id: "p10",
+          num: 10,
+          role: "Desarrollador(a) Web",
+          person: "Por asignar",
+          roomId: "web_sis",
+          boss: "Gerente General",
+          functions: "Mantener el sitio web, formularios de cotización, integraciones y seguridad básica.",
+          desk: { x: 7.5, z: -5.3, rotY: 0, shirtColor: "#4f46e5" }
+        },
+        {
+          id: "p11",
+          num: 11,
+          role: "Coordinador(a) de Servicio al Cliente",
+          person: "Por asignar",
+          roomId: "servicio_op",
+          boss: "Gerente General",
+          functions: "Gestionar solicitudes, PQRS, tiempos de respuesta y experiencia del cliente.",
+          desk: { x: 5.8, z: 5.2, rotY: Math.PI, shirtColor: "#7e22ce" }
+        },
+        {
+          id: "p12",
+          num: 12,
+          role: "Auxiliar de Operaciones y Archivo",
+          person: "Por asignar",
+          roomId: "servicio_op",
+          boss: "Coordinador(a) de Servicio al Cliente",
+          functions: "Organizar expedientes, actualizar bases de datos y apoyar la emisión de pólizas.",
+          desk: { x: 9.1, z: 5.2, rotY: Math.PI, shirtColor: "#9333ea" }
+        }
+      ],
+      floorSigns: [
+        { id: "fs_entrada", text: "ENTRADA", subtext: "ACCESO PRINCIPAL", kind: "entry", x: 9.8, z: 9.6, w: 2.5, d: 1.05, rotY: 0 },
+        { id: "fs_salida_emerg", text: "SALIDA DE EMERGENCIA", subtext: "EVACUACIÓN", kind: "exit", x: 9.8, z: 6.95, w: 2.5, d: 0.85, rotY: 0 },
+        { id: "fs_evac_1", text: "RUTA DE EVACUACIÓN →", subtext: "PASILLO CENTRAL", kind: "evac", x: -5.5, z: -0.25, w: 3.1, d: 0.72, rotY: 0 },
+        { id: "fs_evac_2", text: "RUTA DE EVACUACIÓN →", subtext: "HACIA SALIDA", kind: "evac", x: 1.6, z: -0.25, w: 3.1, d: 0.72, rotY: 0 },
+        { id: "fs_evac_3", text: "↓ SALIDA", subtext: "EVACUACIÓN", kind: "evac", x: 7.8, z: 0.35, w: 1.7, d: 0.8, rotY: 0 },
+        { id: "fs_encuentro", text: "PUNTO DE ENCUENTRO", subtext: "ZONA SEGURA EXTERIOR", kind: "assembly", x: 5.2, z: 9.8, w: 2.7, d: 1.9, rotY: 0 },
+        { id: "fs_bano", text: "BAÑO / SANITARIOS", subtext: "USO GENERAL", kind: "bath", x: -13.45, z: 0.35, w: 2.2, d: 0.72, rotY: 0 },
+        { id: "fs_extintor", text: "EXTINTOR", subtext: "NO OBSTRUIR", kind: "extinguisher", x: -3.5, z: -1.15, w: 1.55, d: 0.65, rotY: 0 },
+        { id: "fs_botiquin", text: "BOTIQUÍN", subtext: "PRIMEROS AUXILIOS", kind: "firstaid", x: 4.2, z: -1.15, w: 1.7, d: 0.65, rotY: 0 },
+        { id: "fs_electrico", text: "RIESGO ELÉCTRICO", subtext: "CUARTO TÉCNICO", kind: "warning", x: 9.6, z: -1.15, w: 2.15, d: 0.65, rotY: 0 },
+        { id: "fs_restringido_1", text: "SOLO PERSONAL AUTORIZADO", subtext: "GERENCIA", kind: "restricted", x: -8.5, z: -1.15, w: 2.55, d: 0.62, rotY: 0 },
+        { id: "fs_restringido_2", text: "SOLO PERSONAL AUTORIZADO", subtext: "ÁREA FINANCIERA", kind: "restricted", x: -0.8, z: -1.15, w: 2.55, d: 0.62, rotY: 0 },
+        { id: "fs_area_ger", text: "GERENCIA", subtext: "DIRECCIÓN GENERAL", kind: "area", x: -8.5, z: -2.55, w: 3.2, d: 0.75, rotY: 0 },
+        { id: "fs_area_adm", text: "ADMINISTRATIVA Y FINANCIERA", subtext: "CONTABILIDAD Y CARTERA", kind: "area", x: -1.0, z: -2.55, w: 4.5, d: 0.75, rotY: 0 },
+        { id: "fs_area_web", text: "DESARROLLO WEB Y SISTEMAS", subtext: "TECNOLOGÍA", kind: "area", x: 7.5, z: -2.55, w: 4.4, d: 0.75, rotY: 0 },
+        { id: "fs_area_tec", text: "TÉCNICA Y SINIESTROS", subtext: "SUSCRIPCIÓN Y RIESGOS", kind: "area", x: -8.5, z: 7.05, w: 3.9, d: 0.75, rotY: 0 },
+        { id: "fs_area_com", text: "COMERCIAL", subtext: "ASESORÍA Y VENTAS", kind: "area", x: -1.0, z: 7.05, w: 3.4, d: 0.75, rotY: 0 },
+        { id: "fs_area_ser", text: "SERVICIO AL CLIENTE Y OPERACIONES", subtext: "PQRS Y ARCHIVO", kind: "area", x: 6.6, z: 7.05, w: 4.5, d: 0.75, rotY: 0 }
+      ]
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y VARIABLES DE ESCENA
+    // =========================================================================
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rooms) && Array.isArray(parsed.staff)) {
+            if (!Array.isArray(parsed.floorSigns)) {
+              parsed.floorSigns = cloneData(DEFAULT_DATA.floorSigns);
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Usando datos por defecto:", e);
+      }
+      return cloneData(DEFAULT_DATA);
+    }
+
+    let state = loadState();
+    let activeTab = "areas";
+    let selectedRoomId = "gerencia";
+    let selectedStaffId = "p1";
+    let selectedSignId = "fs_entrada";
+    let highWalls = false;
+    let showFloatingLabels = true;
+    let showFloorSigns = true;
+    let moveDeskMode = false;
+    let deleteMode = false;
+    let sidebarOpen = true;
+    let undoStack = [];
+
+    let scene = null;
+    let camera = null;
+    let renderer = null;
+    let worldGroup = null;
+    let floorSignsGroup = null;
+    let deskMeshes = [];
+    let floorSignMeshes = [];
+    let roomFloorMeshes = [];
+    let roomLabelAnchors = [];
+    let staffLabelAnchors = [];
+    let bathLabelAnchor = null;
+    let animFrameId = null;
+
+    let raycaster = null;
+    let pointerNdc = null;
+
+    const camOrbit = {
+      target: null,
+      radius: 25.5,
+      phi: 0.92,
+      theta: 0.56,
+      minPhi: 0.16,
+      maxPhi: 1.44,
+      minRadius: 8,
+      maxRadius: 52,
+      isDragging: false,
+      pointerMoved: false,
+      lastX: 0,
+      lastY: 0,
+      dragMode: "orbit"
+    };
+
+    // =========================================================================
+    // 3. PERSISTENCIA, DESHACER (CTRL+Z) Y UTILIDADES UI
+    // =========================================================================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("No se pudo guardar en localStorage:", err);
+      }
+      updateDynamicHeaderAndTabs();
+    }
+
+    function pushUndoSnapshot(label) {
+      undoStack.push({
+        label: label || "Cambio",
+        snapshot: cloneData(state)
+      });
+      if (undoStack.length > 30) undoStack.shift();
+      updateUndoButtonUI();
+    }
+
+    function updateUndoButtonUI() {
+      const btn = document.getElementById("btnUndo");
+      if (!btn) return;
+      if (undoStack.length > 0) {
+        btn.disabled = false;
+        btn.className = "px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold border border-amber-300 transition";
+        btn.title = "Deshacer: " + undoStack[undoStack.length - 1].label;
+      } else {
+        btn.disabled = true;
+        btn.className = "px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold border border-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed";
+        btn.title = "Sin acciones para deshacer";
+      }
+    }
+
+    function undoLastAction() {
+      if (undoStack.length === 0) {
+        showToast("No hay acciones recientes para deshacer");
+        return;
+      }
+      const entry = undoStack.pop();
+      state = entry.snapshot;
+      if (!state.staff.some((s) => s.id === selectedStaffId)) {
+        selectedStaffId = state.staff[0] ? state.staff[0].id : null;
+      }
+      if (!state.rooms.some((r) => r.id === selectedRoomId)) {
+        selectedRoomId = state.rooms[0] ? state.rooms[0].id : null;
+      }
+      if (!state.floorSigns.some((s) => s.id === selectedSignId)) {
+        selectedSignId = state.floorSigns[0] ? state.floorSigns[0].id : null;
+      }
+      saveState();
+      updateUndoButtonUI();
+      rebuildScene3D();
+      renderSidebar();
+      showToast("Deshecho: " + entry.label);
+    }
+
+    function updateDynamicHeaderAndTabs() {
+      const areaCount = (state.rooms || []).length;
+      const staffCount = (state.staff || []).length;
+      const signCount = (state.floorSigns || []).length;
+      const sub = document.getElementById("header-subtitle");
+      if (sub) {
+        sub.textContent = `Maqueta 3D Casa-Oficina • ${areaCount} Áreas • ${staffCount} Puestos Activos • Baño y Señalización`;
+      }
+      const tabAreas = document.getElementById("tabBtnAreas");
+      if (tabAreas) tabAreas.textContent = `Áreas (${areaCount})`;
+      const tabStaff = document.getElementById("tabBtnStaff");
+      if (tabStaff) tabStaff.textContent = `Cargos (${staffCount})`;
+      const tabSigns = document.getElementById("tabBtnSigns");
+      if (tabSigns) tabSigns.textContent = `Señales (${signCount})`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
+    window.__showBootError = function (message) {
+      const box = document.getElementById("error-fallback");
+      const details = document.getElementById("error-details");
+      if (details) details.textContent = message;
+      if (box) {
+        box.classList.remove("hidden");
+        box.classList.add("flex");
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 4. INICIALIZACIÓN DE THREE.JS Y CONTROLES DE CÁMARA PROPIOS
+    // =========================================================================
+    function initThreeScene() {
+      try {
+        if (typeof THREE === "undefined") {
+          throw new Error("Three.js aún no se ha cargado.");
+        }
+
+        const canvas = document.getElementById("canvas3d");
+        const container = document.getElementById("scene-container");
+        if (!canvas || !container) {
+          throw new Error("No se encontró el canvas 3D.");
+        }
+
+        const glTest = canvas.getContext("webgl2") || canvas.getContext("webgl");
+        if (!glTest) {
+          throw new Error("Este navegador o dispositivo no tiene WebGL habilitado.");
+        }
+
+        raycaster = new THREE.Raycaster();
+        pointerNdc = new THREE.Vector2();
+        camOrbit.target = new THREE.Vector3(-0.3, 0.3, 0.3);
+
+        const width = Math.max(1, container.clientWidth || window.innerWidth);
+        const height = Math.max(1, container.clientHeight || window.innerHeight);
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xdbeafe);
+
+        camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
+        updateCameraFromOrbit();
+
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvas,
+          antialias: true,
+          preserveDrawingBuffer: true
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.92);
+        hemiLight.position.set(0, 25, 0);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        dirLight.position.set(16, 26, 18);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 2;
+        dirLight.shadow.camera.far = 75;
+        const d = 22;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        dirLight.shadow.bias = -0.0005;
+        scene.add(dirLight);
+
+        worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        floorSignsGroup = new THREE.Group();
+        scene.add(floorSignsGroup);
+
+        bindCameraAndPointerEvents(canvas);
+        window.addEventListener("resize", handleResize);
+        window.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+            const tag = document.activeElement && document.activeElement.tagName;
+            if (tag !== "INPUT" && tag !== "TEXTAREA") {
+              e.preventDefault();
+              undoLastAction();
+            }
+          }
+        });
+
+        updateDynamicHeaderAndTabs();
+        updateUndoButtonUI();
+        rebuildScene3D();
+        renderSidebar();
+        startRenderLoop();
+      } catch (err) {
+        console.error("Error iniciando escena 3D:", err);
+        window.__showBootError(err && err.message ? err.message : String(err));
+      }
+    }
+
+    function handleResize() {
+      if (!renderer || !camera) return;
+      const container = document.getElementById("scene-container");
+      const width = Math.max(1, (container && container.clientWidth) || window.innerWidth);
+      const height = Math.max(1, (container && container.clientHeight) || window.innerHeight);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+    }
+
+    function startRenderLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      function loop() {
+        animFrameId = requestAnimationFrame(loop);
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+          updateFloatingHtmlLabels();
+        }
+      }
+      loop();
+    }
+
+    function updateCameraFromOrbit() {
+      if (!camera || !camOrbit.target) return;
+      camOrbit.phi = Math.max(camOrbit.minPhi, Math.min(camOrbit.maxPhi, camOrbit.phi));
+      camOrbit.radius = Math.max(camOrbit.minRadius, Math.min(camOrbit.maxRadius, camOrbit.radius));
+
+      const sinPhiRadius = Math.sin(camOrbit.phi) * camOrbit.radius;
+      camera.position.set(
+        camOrbit.target.x + sinPhiRadius * Math.sin(camOrbit.theta),
+        camOrbit.target.y + Math.cos(camOrbit.phi) * camOrbit.radius,
+        camOrbit.target.z + sinPhiRadius * Math.cos(camOrbit.theta)
+      );
+      camera.lookAt(camOrbit.target);
+    }
+
+    function setCameraPreset(preset) {
+      if (!camOrbit.target) return;
+      if (preset === "top") {
+        camOrbit.target.set(-0.5, 0, 0.2);
+        camOrbit.radius = 27.5;
+        camOrbit.phi = 0.20;
+        camOrbit.theta = 0;
+      } else if (preset === "front") {
+        camOrbit.target.set(0, 0.8, 0.5);
+        camOrbit.radius = 25.5;
+        camOrbit.phi = 1.24;
+        camOrbit.theta = 0;
+      } else {
+        camOrbit.target.set(-0.3, 0.3, 0.3);
+        camOrbit.radius = 25.5;
+        camOrbit.phi = 0.92;
+        camOrbit.theta = 0.56;
+      }
+      updateCameraFromOrbit();
+    }
+
+    function bindCameraAndPointerEvents(canvas) {
+      const activePointers = new Map();
+      let lastPinchDist = null;
+      let lastPinchCenter = null;
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      canvas.addEventListener("pointerdown", (e) => {
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 1) {
+          camOrbit.isDragging = true;
+          camOrbit.pointerMoved = false;
+          camOrbit.lastX = e.clientX;
+          camOrbit.lastY = e.clientY;
+          camOrbit.dragMode = (e.button === 2 || e.shiftKey) ? "pan" : "orbit";
+        } else if (activePointers.size === 2) {
+          camOrbit.isDragging = false;
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          lastPinchCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+
+          if (lastPinchDist && dist > 0) {
+            camOrbit.radius *= lastPinchDist / dist;
+          }
+          if (lastPinchCenter) {
+            panTargetByDelta(center.x - lastPinchCenter.x, center.y - lastPinchCenter.y);
+          }
+          lastPinchDist = dist;
+          lastPinchCenter = center;
+          updateCameraFromOrbit();
+          return;
+        }
+
+        if (!camOrbit.isDragging) return;
+        const dx = e.clientX - camOrbit.lastX;
+        const dy = e.clientY - camOrbit.lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 4) {
+          camOrbit.pointerMoved = true;
+        }
+        camOrbit.lastX = e.clientX;
+        camOrbit.lastY = e.clientY;
+
+        if (camOrbit.dragMode === "pan") {
+          panTargetByDelta(dx, dy);
+          updateCameraFromOrbit();
+        } else {
+          camOrbit.theta -= dx * 0.0075;
+          camOrbit.phi -= dy * 0.0065;
+          updateCameraFromOrbit();
+        }
+      });
+
+      function onPointerUp(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          lastPinchDist = null;
+          lastPinchCenter = null;
+        }
+        if (activePointers.size === 0) {
+          const wasClick = camOrbit.isDragging && !camOrbit.pointerMoved;
+          camOrbit.isDragging = false;
+          if (wasClick) {
+            handleCanvasClickSelection(e.clientX, e.clientY);
+          }
+        }
+      }
+
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerUp);
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.09 : 0.91;
+        camOrbit.radius *= factor;
+        updateCameraFromOrbit();
+      }, { passive: false });
+    }
+
+    function panTargetByDelta(dx, dy) {
+      if (!camera || !camOrbit.target) return;
+      const panSpeed = camOrbit.radius * 0.0018;
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      if (forward.lengthSq() < 0.0001) forward.set(0, 0, -1);
+      forward.normalize();
+
+      const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+      camOrbit.target.addScaledVector(right, -dx * panSpeed);
+      camOrbit.target.addScaledVector(forward, dy * panSpeed);
+      camOrbit.target.x = Math.max(-18, Math.min(18, camOrbit.target.x));
+      camOrbit.target.z = Math.max(-15, Math.min(15, camOrbit.target.z));
+    }
+
+    function handleCanvasClickSelection(clientX, clientY) {
+      if (!camera || !scene || !raycaster) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      // 1. Si Modo Eliminar está activo: borrar escritorio o señal del suelo al clic
+      if (deleteMode) {
+        const deskHits = raycaster.intersectObjects(deskMeshes, true);
+        if (deskHits.length > 0) {
+          let obj = deskHits[0].object;
+          while (obj && !obj.userData.staffId) obj = obj.parent;
+          if (obj && obj.userData.staffId) {
+            deleteStaffDesk(obj.userData.staffId);
+            return;
+          }
+        }
+        if (showFloorSigns && floorSignMeshes.length > 0) {
+          const signHits = raycaster.intersectObjects(floorSignMeshes, false);
+          if (signHits.length > 0 && signHits[0].object.userData.signId) {
+            deleteFloorSign(signHits[0].object.userData.signId);
+            return;
+          }
+        }
+        showToast("Modo Eliminar activo: haz clic sobre un escritorio o señal del suelo");
+        return;
+      }
+
+      // 2. Si Modo Mover Escritorio está activo: reubicar escritorio seleccionado
+      if (moveDeskMode && selectedStaffId) {
+        const staffObj = state.staff.find((s) => s.id === selectedStaffId);
+        const roomObj = staffObj && state.rooms.find((r) => r.id === staffObj.roomId);
+        if (staffObj && roomObj) {
+          const roomMesh = roomFloorMeshes.find((m) => m.userData.roomId === roomObj.id);
+          if (roomMesh) {
+            const hits = raycaster.intersectObject(roomMesh, false);
+            if (hits.length > 0) {
+              pushUndoSnapshot("Mover escritorio de " + staffObj.role);
+              const pt = hits[0].point;
+              const halfW = roomObj.w / 2 - 1.05;
+              const halfD = roomObj.d / 2 - 1.05;
+              staffObj.desk.x = Number(Math.max(roomObj.x - halfW, Math.min(roomObj.x + halfW, pt.x)).toFixed(2));
+              staffObj.desk.z = Number(Math.max(roomObj.z - halfD, Math.min(roomObj.z + halfD, pt.z)).toFixed(2));
+              saveState();
+              rebuildScene3D();
+              renderSidebar();
+              showToast("Escritorio reubicado en " + roomObj.name);
+              return;
+            }
+          }
+        }
+      }
+
+      // 3. Seleccionar escritorio/trabajador
+      const deskHits = raycaster.intersectObjects(deskMeshes, true);
+      if (deskHits.length > 0) {
+        let obj = deskHits[0].object;
+        while (obj && !obj.userData.staffId) obj = obj.parent;
+        if (obj && obj.userData.staffId) {
+          selectedStaffId = obj.userData.staffId;
+          activeTab = "staff";
+          openSidebarIfClosed();
+          renderSidebar();
+          rebuildScene3D();
+          const found = state.staff.find((s) => s.id === selectedStaffId);
+          if (found) showToast("Cargo seleccionado: " + found.role);
+          return;
+        }
+      }
+
+      // 4. Seleccionar señal pintada en el suelo
+      if (showFloorSigns && floorSignMeshes.length > 0) {
+        const signHits = raycaster.intersectObjects(floorSignMeshes, false);
+        if (signHits.length > 0 && signHits[0].object.userData.signId) {
+          selectedSignId = signHits[0].object.userData.signId;
+          activeTab = "signs";
+          openSidebarIfClosed();
+          renderSidebar();
+          const foundSign = state.floorSigns.find((s) => s.id === selectedSignId);
+          if (foundSign) showToast("Señal seleccionada: " + foundSign.text);
+          return;
+        }
+      }
+
+      // 5. Seleccionar habitación/área
+      const roomHits = raycaster.intersectObjects(roomFloorMeshes, false);
+      if (roomHits.length > 0 && roomHits[0].object.userData.roomId) {
+        selectedRoomId = roomHits[0].object.userData.roomId;
+        activeTab = "areas";
+        openSidebarIfClosed();
+        renderSidebar();
+        const foundRoom = state.rooms.find((r) => r.id === selectedRoomId);
+        if (foundRoom) showToast("Área seleccionada: " + foundRoom.name);
+      }
+    }
+
+    // =========================================================================
+    // 5. CONSTRUCCIÓN DE LA CASA-OFICINA 3D, BAÑO, MOBILIARIO Y SEÑALES
+    // =========================================================================
+    function clearGroupChildren(group) {
+      if (!group) return;
+      while (group.children.length > 0) {
+        group.remove(group.children[0]);
+      }
+    }
+
+    function addWallBox(x, z, w, h, d, mat, yOffset = 0.08) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, yOffset + h / 2, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      worldGroup.add(mesh);
+      return mesh;
+    }
+
+    function rebuildScene3D() {
+      if (!worldGroup) return;
+      clearGroupChildren(worldGroup);
+      clearGroupChildren(floorSignsGroup);
+      deskMeshes = [];
+      floorSignMeshes = [];
+      roomFloorMeshes = [];
+      roomLabelAnchors = [];
+      staffLabelAnchors = [];
+      bathLabelAnchor = null;
+
+      const wallH = highWalls ? 2.45 : 1.15;
+      const wallT = 0.22;
+
+      // Jardín exterior y accesos
+      const yard = new THREE.Mesh(
+        new THREE.BoxGeometry(33.5, 0.3, 23.0),
+        new THREE.MeshStandardMaterial({ color: 0xd1fae5, roughness: 0.9 })
+      );
+      yard.position.set(-1.3, -0.22, 0.2);
+      yard.receiveShadow = true;
+      worldGroup.add(yard);
+
+      const entryWalk = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.08, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 })
+      );
+      entryWalk.position.set(9.8, -0.05, 9.6);
+      entryWalk.receiveShadow = true;
+      worldGroup.add(entryWalk);
+
+      const assemblyPad = new THREE.Mesh(
+        new THREE.BoxGeometry(3.3, 0.08, 2.5),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+      );
+      assemblyPad.position.set(5.2, -0.05, 9.8);
+      assemblyPad.receiveShadow = true;
+      worldGroup.add(assemblyPad);
+
+      // Losa principal de la casa-oficina
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(24.2, 0.22, 16.4),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+      );
+      slab.position.set(0.2, -0.08, -0.2);
+      slab.receiveShadow = true;
+      worldGroup.add(slab);
+
+      // Pasillo central
+      const corridor = new THREE.Mesh(
+        new THREE.BoxGeometry(23.6, 0.06, 2.5),
+        new THREE.MeshStandardMaterial({ color: 0xe7d7c1, roughness: 0.7 })
+      );
+      corridor.position.set(0.2, 0.05, -0.15);
+      corridor.receiveShadow = true;
+      worldGroup.add(corridor);
+
+      // Muros perimetrales, ventanas y acceso principal
+      buildHouseOuterWalls(wallH, wallT);
+
+      // Baño completo conectado al pasillo
+      buildBathroom3D(wallH, wallT);
+
+      // Las 6 áreas/habitaciones
+      (state.rooms || []).forEach((room) => buildRoom3D(room, wallH, wallT));
+
+      // Mesa de juntas pequeña en Gerencia
+      buildGerenciaMeetingTable();
+
+      // Puestos de trabajo (escritorios, sillas, monitores y colaboradores)
+      (state.staff || []).forEach((person) => buildDeskAndWorker3D(person));
+
+      // Extintor, botiquín y tótem de punto de encuentro
+      buildSafetyObjects3D();
+
+      // Señales pintadas en el suelo
+      rebuildFloorSigns3D();
+
+      // Árboles exteriores
+      buildGardenTrees3D();
+    }
+
+    function buildHouseOuterWalls(wallH, wallT) {
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x93c5fd,
+        transparent: true,
+        opacity: 0.45,
+        roughness: 0.15
+      });
+
+      // Muro Norte
+      addWallBox(0.2, -8.3, 24.4, wallH, wallT, wallMat);
+      // Muro Este
+      addWallBox(12.3, -0.2, wallT, wallH, 16.4, wallMat);
+      // Muro Oeste con vano hacia el Baño en Z = -0.15
+      addWallBox(-11.9, -4.55, wallT, wallH, 7.25, wallMat);
+      addWallBox(-11.9, 4.25, wallT, wallH, 7.55, wallMat);
+      // Muro Sur con entrada principal en X = 9.8
+      addWallBox(-1.7, 7.9, 20.6, wallH, wallT, wallMat);
+      addWallBox(11.65, 7.9, 1.5, wallH, wallT, wallMat);
+
+      // Jambas y puerta abierta de vidrio en acceso principal
+      addWallBox(8.6, 7.9, 0.16, wallH + 0.15, 0.32, frameMat);
+      addWallBox(11.0, 7.9, 0.16, wallH + 0.15, 0.32, frameMat);
+
+      const glassDoor = new THREE.Group();
+      glassDoor.position.set(8.68, 0.08, 7.9);
+      glassDoor.rotation.y = -0.85;
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(1.15, wallH * 0.92, 0.05), glassMat);
+      pane.position.set(0.58, (wallH * 0.92) / 2, 0);
+      glassDoor.add(pane);
+      worldGroup.add(glassDoor);
+
+      // Ventanas frontales en fachada sur
+      [-8.5, -1.0].forEach((wx) => {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.6, wallH * 0.55, 0.28), glassMat);
+        win.position.set(wx, 0.08 + wallH * 0.58, 7.9);
+        worldGroup.add(win);
+      });
+    }
+
+    function buildBathroom3D(wallH, wallT) {
+      const bx = -13.45;
+      const bz = -0.15;
+      const bw = 3.0;
+      const bd = 3.4;
+
+      const bathSlab = new THREE.Mesh(
+        new THREE.BoxGeometry(bw + 0.3, 0.22, bd + 0.3),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+      );
+      bathSlab.position.set(bx, -0.08, bz);
+      bathSlab.receiveShadow = true;
+      worldGroup.add(bathSlab);
+
+      // Piso cerámico ajedrezado
+      const tileCanvas = document.createElement("canvas");
+      tileCanvas.width = 256;
+      tileCanvas.height = 256;
+      const ctx = tileCanvas.getContext("2d");
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? "#e0f2fe" : "#7dd3fc";
+          ctx.fillRect(c * 32, r * 32, 32, 32);
+        }
+      }
+      const tileTex = new THREE.CanvasTexture(tileCanvas);
+      tileTex.wrapS = THREE.RepeatWrapping;
+      tileTex.wrapT = THREE.RepeatWrapping;
+      tileTex.repeat.set(2, 2);
+
+      const bathFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(bw - 0.1, 0.08, bd - 0.1),
+        new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.35 })
+      );
+      bathFloor.position.set(bx, 0.05, bz);
+      bathFloor.receiveShadow = true;
+      worldGroup.add(bathFloor);
+
+      const bathWallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.4 });
+      addWallBox(bx, bz - bd / 2, bw + 0.1, wallH, wallT, bathWallMat);
+      addWallBox(bx, bz + bd / 2, bw + 0.1, wallH, wallT, bathWallMat);
+      addWallBox(bx - bw / 2, bz, wallT, wallH, bd + 0.2, bathWallMat);
+      addWallBox(bx, bz - bd / 2, bw + 0.1, 0.09, wallT + 0.04, trimMat, 0.08 + wallH - 0.04);
+
+      // Puerta abierta del baño
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(-11.9, 0.08, -0.8);
+      doorPivot.rotation.y = Math.PI / 2 - 0.55;
+      const doorPanel = new THREE.Mesh(
+        new THREE.BoxGeometry(1.25, wallH * 0.9, 0.07),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+      );
+      doorPanel.position.set(0.625, (wallH * 0.9) / 2, 0);
+      doorPanel.castShadow = true;
+      doorPivot.add(doorPanel);
+      worldGroup.add(doorPivot);
+
+      // Inodoro 3D
+      const porcelain = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+      const toilet = new THREE.Group();
+      toilet.position.set(bx - 0.85, 0.09, bz - 0.95);
+      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.38, 16), porcelain);
+      tBase.position.y = 0.19;
+      tBase.castShadow = true;
+      const tTank = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.22), porcelain);
+      tTank.position.set(0, 0.58, -0.18);
+      tTank.castShadow = true;
+      toilet.add(tBase, tTank);
+      worldGroup.add(toilet);
+
+      // Papelera
+      const bin = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.11, 0.32, 12),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 })
+      );
+      bin.position.set(bx - 0.25, 0.25, bz - 1.15);
+      bin.castShadow = true;
+      worldGroup.add(bin);
+
+      // Lavamanos con espejo
+      const sinkGroup = new THREE.Group();
+      sinkGroup.position.set(bx - 0.55, 0.09, bz + 1.15);
+      const vanity = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.65, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 })
+      );
+      vanity.position.y = 0.325;
+      vanity.castShadow = true;
+      const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.12, 16), porcelain);
+      basin.position.set(0, 0.7, 0);
+      const mirror = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.52, 0.04),
+        new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 0.5, roughness: 0.15 })
+      );
+      mirror.position.set(0, 1.22, 0.22);
+      sinkGroup.add(vanity, basin, mirror);
+      worldGroup.add(sinkGroup);
+
+      bathLabelAnchor = {
+        label: "BAÑO",
+        pos: new THREE.Vector3(bx, wallH + 0.55, bz)
+      };
+    }
+
+    function buildRoom3D(room, wallH, wallT) {
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(room.floorColor || "#dbeafe"),
+        roughness: 0.65
+      });
+      const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(room.w - 0.15, 0.08, room.d - 0.15), floorMat);
+      floorMesh.position.set(room.x, 0.05, room.z);
+      floorMesh.receiveShadow = true;
+      floorMesh.userData = { roomId: room.id };
+      worldGroup.add(floorMesh);
+      roomFloorMeshes.push(floorMesh);
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(room.accentColor || "#1e3a8a"),
+        roughness: 0.45
+      });
+
+      const leftX = room.x - room.w / 2;
+      const rightX = room.x + room.w / 2;
+      const topZ = room.z - room.d / 2;
+      const botZ = room.z + room.d / 2;
+
+      if (leftX > -11.7) addWallBox(leftX, room.z, wallT, wallH, room.d, wallMat);
+      if (rightX < 12.1) addWallBox(rightX, room.z, wallT, wallH, room.d, wallMat);
+
+      const doorW = 1.4;
+      if (room.doorSide === "south") {
+        if (topZ > -8.1) addWallBox(room.x, topZ, room.w, wallH, wallT, wallMat);
+        const sideW = Math.max(0.4, (room.w - doorW) / 2);
+        addWallBox(room.x - doorW / 2 - sideW / 2, botZ, sideW, wallH, wallT, wallMat);
+        addWallBox(room.x + doorW / 2 + sideW / 2, botZ, sideW, wallH, wallT, wallMat);
+        addWallBox(room.x, topZ, room.w, 0.08, wallT + 0.03, accentMat, 0.08);
+      } else {
+        if (botZ < 7.7) addWallBox(room.x, botZ, room.w, wallH, wallT, wallMat);
+        const sideW = Math.max(0.4, (room.w - doorW) / 2);
+        addWallBox(room.x - doorW / 2 - sideW / 2, topZ, sideW, wallH, wallT, wallMat);
+        addWallBox(room.x + doorW / 2 + sideW / 2, topZ, sideW, wallH, wallT, wallMat);
+        addWallBox(room.x, botZ, room.w, 0.08, wallT + 0.03, accentMat, 0.08);
+      }
+
+      roomLabelAnchors.push({
+        roomId: room.id,
+        title: room.shortLabel || room.name,
+        color: room.accentColor || "#1e3a8a",
+        pos: new THREE.Vector3(room.x, wallH + 0.72, room.z)
+      });
+    }
+
+    function buildGerenciaMeetingTable() {
+      const ger = (state.rooms || []).find((r) => r.id === "gerencia");
+      if (!ger) return;
+      const mx = ger.x + 1.45;
+      const mz = ger.z - 0.55;
+      const tableMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.45 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.07, 20), tableMat);
+      top.position.set(mx, 0.72, mz);
+      top.castShadow = true;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.28, 0.68, 12), chairMat);
+      leg.position.set(mx, 0.36, mz);
+      worldGroup.add(top, leg);
+
+      [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.36), chairMat);
+        c.position.set(mx + Math.cos(ang) * 0.98, 0.29, mz + Math.sin(ang) * 0.98);
+        c.castShadow = true;
+        worldGroup.add(c);
+      });
+    }
+
+    function buildDeskAndWorker3D(person) {
+      const group = new THREE.Group();
+      group.position.set(person.desk.x, 0.09, person.desk.z);
+      group.rotation.y = person.desk.rotY || 0;
+      group.userData = { staffId: person.id };
+
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0xc28e5c, roughness: 0.6 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4, roughness: 0.5 });
+      const screenMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const shirtMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(person.desk.shirtColor || "#1e3a8a"),
+        roughness: 0.65
+      });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+
+      // Escritorio
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.07, 0.72), woodMat);
+      top.position.set(0, 0.72, 0);
+      top.castShadow = true;
+      top.receiveShadow = true;
+      group.add(top);
+
+      const legGeo = new THREE.BoxGeometry(0.06, 0.7, 0.64);
+      const legL = new THREE.Mesh(legGeo, metalMat);
+      legL.position.set(-0.6, 0.35, 0);
+      legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, metalMat);
+      legR.position.set(0.6, 0.35, 0);
+      legR.castShadow = true;
+      group.add(legL, legR);
+
+      // Computador
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.12), metalMat);
+      stand.position.set(0, 0.82, -0.15);
+      const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.04), screenMat);
+      bezel.position.set(0, 1.03, -0.15);
+      bezel.castShadow = true;
+      const display = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.28), glowMat);
+      display.position.set(0, 1.03, -0.128);
+      group.add(stand, bezel, display);
+
+      // Silla y trabajador
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.44), metalMat);
+      seat.position.set(0, 0.44, 0.42);
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 0.06), metalMat);
+      backrest.position.set(0, 0.68, 0.61);
+      group.add(seat, backrest);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.46, 12), shirtMat);
+      torso.position.set(0, 0.72, 0.42);
+      torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), skinMat);
+      head.position.set(0, 1.08, 0.42);
+      head.castShadow = true;
+      group.add(torso, head);
+
+      // Aro resaltado si está seleccionado
+      if (person.id === selectedStaffId) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.75, 0.94, 24),
+          new THREE.MeshBasicMaterial({ color: deleteMode ? 0xe11d48 : 0xf59e0b, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(0, 0.02, 0.12);
+        group.add(ring);
+      }
+
+      worldGroup.add(group);
+      deskMeshes.push(group);
+
+      staffLabelAnchors.push({
+        staffId: person.id,
+        text: `#${person.num} ${person.role}`,
+        pos: new THREE.Vector3(person.desk.x, 1.56, person.desk.z)
+      });
+    }
+
+    function buildSafetyObjects3D() {
+      // Extintor rojo 3D
+      const ext = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.12, 0.52, 14),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
+      );
+      ext.position.set(-3.5, 0.34, -1.32);
+      ext.castShadow = true;
+      worldGroup.add(ext);
+
+      // Botiquín 3D
+      const aid = new THREE.Group();
+      aid.position.set(4.2, 0.68, -1.32);
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.32, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+      );
+      const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
+      c1.position.z = 0.075;
+      const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.02), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
+      c2.position.z = 0.075;
+      aid.add(box, c1, c2);
+      worldGroup.add(aid);
+
+      // Tótem exterior de Punto de Encuentro
+      const totem = new THREE.Group();
+      totem.position.set(6.7, 0, 9.8);
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.06, 1.7, 12),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 })
+      );
+      post.position.y = 0.85;
+      post.castShadow = true;
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.68, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 })
+      );
+      plate.position.y = 1.55;
+      plate.castShadow = true;
+      totem.add(post, plate);
+      worldGroup.add(totem);
+    }
+
+    function createFloorSignCanvasTexture(sign) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = Math.max(220, Math.round(1024 * ((sign.d || 0.7) / Math.max(0.5, sign.w || 2.0))));
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const palette = {
+        entry: { bg: "#15803d", border: "#ffffff", fg: "#ffffff", sub: "#dcfce7", icon: "→" },
+        exit: { bg: "#16a34a", border: "#ffffff", fg: "#ffffff", sub: "#fef08a", icon: "↓" },
+        evac: { bg: "#047857", border: "#a7f3d0", fg: "#ffffff", sub: "#d1fae5", icon: "" },
+        assembly: { bg: "#15803d", border: "#ffffff", fg: "#ffffff", sub: "#bbf7d0", icon: "✚" },
+        bath: { bg: "#0369a1", border: "#ffffff", fg: "#ffffff", sub: "#bae6fd", icon: "WC" },
+        extinguisher: { bg: "#dc2626", border: "#facc15", fg: "#ffffff", sub: "#fef08a", icon: "EXT" },
+        firstaid: { bg: "#16a34a", border: "#ffffff", fg: "#ffffff", sub: "#dcfce7", icon: "✚" },
+        warning: { bg: "#facc15", border: "#0f172a", fg: "#0f172a", sub: "#1e293b", icon: "⚡" },
+        restricted: { bg: "#f59e0b", border: "#0f172a", fg: "#0f172a", sub: "#1e293b", icon: "!" },
+        area: { bg: "#0f172a", border: "#38bdf8", fg: "#ffffff", sub: "#93c5fd", icon: "" }
+      };
+
+      const style = palette[sign.kind] || palette.area;
+
+      ctx.fillStyle = style.bg;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(10, 10, W - 20, H - 20, 24);
+      } else {
+        ctx.rect(10, 10, W - 20, H - 20);
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = style.border;
+      ctx.lineWidth = 12;
+      ctx.stroke();
+
+      ctx.fillStyle = style.fg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const titleText = (style.icon ? style.icon + " " : "") + String(sign.text || "").toUpperCase();
+      let fontSize = Math.min(H * 0.42, (W * 0.88) / Math.max(8, titleText.length * 0.56));
+      fontSize = Math.max(28, Math.min(72, fontSize));
+      ctx.font = "900 " + Math.round(fontSize) + "px Inter, sans-serif";
+
+      const hasSub = Boolean(sign.subtext && String(sign.subtext).trim());
+      ctx.fillText(titleText, W / 2, hasSub ? H * 0.39 : H * 0.52);
+
+      if (hasSub) {
+        ctx.fillStyle = style.sub;
+        const subSize = Math.max(20, Math.min(38, fontSize * 0.54));
+        ctx.font = "700 " + Math.round(subSize) + "px Inter, sans-serif";
+        ctx.fillText(String(sign.subtext).toUpperCase(), W / 2, H * 0.74);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function rebuildFloorSigns3D() {
+      if (!floorSignsGroup) return;
+      clearGroupChildren(floorSignsGroup);
+      floorSignMeshes = [];
+      floorSignsGroup.visible = showFloorSigns;
+
+      (state.floorSigns || []).forEach((sign) => {
+        const tex = createFloorSignCanvasTexture(sign);
+        const geo = new THREE.PlaneGeometry(sign.w || 2.0, sign.d || 0.7);
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.rotation.z = sign.rotY || 0;
+        mesh.userData = { signId: sign.id };
+
+        const isExterior = (sign.z || 0) > 8.0;
+        mesh.position.set(sign.x || 0, isExterior ? 0.004 : 0.096, sign.z || 0);
+        floorSignsGroup.add(mesh);
+        floorSignMeshes.push(mesh);
+      });
+    }
+
+    function buildGardenTrees3D() {
+      const spots = [
+        [-15.2, -6.5],
+        [-15.2, 6.5],
+        [14.2, -6.2],
+        [14.2, 5.8],
+        [2.2, 9.8]
+      ];
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 });
+
+      spots.forEach(([x, z]) => {
+        const tree = new THREE.Group();
+        tree.position.set(x, -0.08, z);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.75, 10), trunkMat);
+        trunk.position.y = 0.375;
+        trunk.castShadow = true;
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 1), leafMat);
+        crown.position.y = 1.05;
+        crown.castShadow = true;
+        tree.add(trunk, crown);
+        worldGroup.add(tree);
+      });
+    }
+
+    // =========================================================================
+    // 6. ETIQUETAS FLOTANTES SINCRONIZADAS CON LA CÁMARA 3D
+    // =========================================================================
+    function updateFloatingHtmlLabels() {
+      const layer = document.getElementById("labels-layer");
+      if (!layer || !camera) return;
+
+      if (!showFloatingLabels) {
+        if (layer.innerHTML !== "") layer.innerHTML = "";
+        return;
+      }
+
+      const w = layer.clientWidth || window.innerWidth;
+      const h = layer.clientHeight || window.innerHeight;
+      let html = "";
+
+      if (bathLabelAnchor) {
+        const p = bathLabelAnchor.pos.clone().project(camera);
+        if (p.z <= 1) {
+          const sx = (p.x * 0.5 + 0.5) * w;
+          const sy = (-(p.y * 0.5) + 0.5) * h;
+          html += `
+            <div class="floating-tag px-2.5 py-1 rounded-xl bg-sky-700 text-white border-2 border-white shadow-md text-[11px] font-extrabold"
+              style="left:${sx}px; top:${sy}px;">
+              ${escapeHtml(bathLabelAnchor.label)}
+            </div>
+          `;
+        }
+      }
+
+      roomLabelAnchors.forEach((item) => {
+        const p = item.pos.clone().project(camera);
+        if (p.z <= 1) {
+          const sx = (p.x * 0.5 + 0.5) * w;
+          const sy = (-(p.y * 0.5) + 0.5) * h;
+          const isSelected = selectedRoomId === item.roomId;
+          html += `
+            <div class="floating-tag px-3 py-1 rounded-xl bg-white/95 border-2 shadow-md text-xs font-extrabold text-slate-900"
+              style="left:${sx}px; top:${sy}px; border-color:${isSelected ? "#f59e0b" : item.color};"
+              onclick="selectRoomFromLabel('${item.roomId}')">
+              <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${item.color}"></span>
+              ${escapeHtml(item.title)}
+            </div>
+          `;
+        }
+      });
+
+      staffLabelAnchors.forEach((item) => {
+        const p = item.pos.clone().project(camera);
+        if (p.z <= 1) {
+          const sx = (p.x * 0.5 + 0.5) * w;
+          const sy = (-(p.y * 0.5) + 0.5) * h;
+          const isSelected = selectedStaffId === item.staffId;
+          html += `
+            <div class="desk-tag px-2 py-0.5 rounded-lg text-[10px] font-bold shadow border ${
+              deleteMode
+                ? "bg-rose-600 text-white border-white"
+                : isSelected
+                ? "bg-amber-400 text-slate-950 border-amber-700"
+                : "bg-slate-900/85 text-white border-slate-700"
+            }"
+              style="left:${sx}px; top:${sy}px;"
+              onclick="selectStaffFromLabel('${item.staffId}')">
+              ${deleteMode ? "✕ " : ""}${escapeHtml(item.text)}
+            </div>
+          `;
+        }
+      });
+
+      layer.innerHTML = html;
+    }
+
+    function selectRoomFromLabel(roomId) {
+      selectedRoomId = roomId;
+      activeTab = "areas";
+      openSidebarIfClosed();
+      renderSidebar();
+    }
+
+    function selectStaffFromLabel(staffId) {
+      if (deleteMode) {
+        deleteStaffDesk(staffId);
+        return;
+      }
+      selectedStaffId = staffId;
+      activeTab = "staff";
+      openSidebarIfClosed();
+      renderSidebar();
+      rebuildScene3D();
+    }
+
+    // =========================================================================
+    // 7. MODOS DE EDICIÓN, ELIMINACIÓN, AGREGADO Y PANEL LATERAL
+    // =========================================================================
+    function toggleWallHeight() {
+      highWalls = !highWalls;
+      document.getElementById("btnWalls").textContent = highWalls ? "Muros: Altos" : "Muros: Bajos";
+      rebuildScene3D();
+    }
+
+    function toggleFloatingLabels() {
+      showFloatingLabels = !showFloatingLabels;
+      document.getElementById("btnFloatLabels").textContent = showFloatingLabels ? "Etiquetas: ON" : "Etiquetas: OFF";
+      updateFloatingHtmlLabels();
+    }
+
+    function toggleFloorSigns() {
+      showFloorSigns = !showFloorSigns;
+      document.getElementById("btnFloorSigns").textContent = showFloorSigns ? "Señales Piso: ON" : "Señales Piso: OFF";
+      if (floorSignsGroup) floorSignsGroup.visible = showFloorSigns;
+    }
+
+    function toggleMoveDeskMode() {
+      moveDeskMode = !moveDeskMode;
+      if (moveDeskMode && deleteMode) {
+        deleteMode = false;
+        syncDeleteModeButton();
+      }
+      const btn = document.getElementById("btnMoveDesk");
+      btn.textContent = moveDeskMode ? "Mover Escritorio: ON" : "Mover Escritorio: OFF";
+      btn.className = moveDeskMode
+        ? "px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold border border-amber-600 transition"
+        : "px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold border border-amber-300 transition";
+      showToast(
+        moveDeskMode
+          ? "Modo Mover activo: selecciona un escritorio y haz clic en el piso de su área"
+          : "Modo Mover escritorio desactivado"
+      );
+    }
+
+    function syncDeleteModeButton() {
+      const btn = document.getElementById("btnDeleteMode");
+      if (!btn) return;
+      btn.textContent = deleteMode ? "Modo Eliminar: ON" : "Modo Eliminar: OFF";
+      btn.className = deleteMode
+        ? "px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold border border-rose-800 shadow-sm transition animate-pulse"
+        : "px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-300 transition";
+    }
+
+    function toggleDeleteMode() {
+      deleteMode = !deleteMode;
+      if (deleteMode && moveDeskMode) {
+        moveDeskMode = false;
+        const btnMove = document.getElementById("btnMoveDesk");
+        if (btnMove) {
+          btnMove.textContent = "Mover Escritorio: OFF";
+          btnMove.className = "px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold border border-amber-300 transition";
+        }
+      }
+      syncDeleteModeButton();
+      rebuildScene3D();
+      showToast(
+        deleteMode
+          ? "Modo Eliminar ACTIVO: haz clic sobre cualquier escritorio o señal del suelo para borrarlo"
+          : "Modo Eliminar desactivado"
+      );
+    }
+
+    function toggleSidebar() {
+      sidebarOpen = !sidebarOpen;
+      const panel = document.getElementById("sidebar-panel");
+      if (panel) panel.classList.toggle("hidden", !sidebarOpen);
+    }
+
+    function openSidebarIfClosed() {
+      if (!sidebarOpen) {
+        sidebarOpen = true;
+        const panel = document.getElementById("sidebar-panel");
+        if (panel) panel.classList.remove("hidden");
+      }
+    }
+
+    function toggleExportModal(show) {
+      const modal = document.getElementById("export-modal");
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      updateDynamicHeaderAndTabs();
+      ["areas", "staff", "signs"].forEach((t) => {
+        const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!btn) return;
+        btn.className =
+          t === activeTab
+            ? "py-2 px-2 rounded-xl text-xs font-bold bg-white text-blue-700 shadow-sm border border-slate-200"
+            : "py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900";
+      });
+
+      const container = document.getElementById("sidebar-content");
+      if (!container) return;
+
+      if (activeTab === "areas") {
+        container.innerHTML = buildAreasTabHtml();
+      } else if (activeTab === "staff") {
+        container.innerHTML = buildStaffTabHtml();
+      } else {
+        container.innerHTML = buildSignsTabHtml();
+      }
+    }
+
+    function buildAreasTabHtml() {
+      const room = state.rooms.find((r) => r.id === selectedRoomId) || state.rooms[0];
+      const roomStaff = state.staff.filter((s) => s.roomId === room.id);
+
+      const selectorButtons = state.rooms
+        .map((r) => {
+          const active = r.id === room.id;
+          return `
+            <button type="button" onclick="selectRoomFromLabel('${r.id}')"
+              class="text-left px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition truncate ${
+                active
+                  ? "bg-blue-50 border-blue-500 text-blue-900"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+              }">
+              ${escapeHtml(r.name)}
+            </button>
+          `;
+        })
+        .join("");
+
+      const staffListHtml = roomStaff.length
+        ? roomStaff
+            .map(
+              (s) => `
+              <div class="p-2 rounded-xl bg-white border border-slate-200 hover:border-blue-400 flex items-center justify-between gap-2">
+                <div onclick="selectStaffFromLabel('${s.id}')" class="cursor-pointer min-w-0 flex-1">
+                  <div class="text-xs font-bold text-slate-900 truncate">#${s.num} ${escapeHtml(s.role)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">Jefe: ${escapeHtml(s.boss)}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="selectStaffFromLabel('${s.id}')"
+                    class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-700">
+                    Editar
+                  </button>
+                  <button type="button" onclick="deleteStaffDesk('${s.id}')"
+                    class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-700">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="text-xs text-slate-500 italic">No hay escritorios en esta área. Usa "+ Agregar Escritorio Aquí".</div>`;
+
+      return `
+        <div class="space-y-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Seleccionar Área</div>
+            <div class="grid grid-cols-2 gap-1.5">${selectorButtons}</div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-900">Editar Área Seleccionada</div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre del área</label>
+              <input type="text" value="${escapeHtml(room.name)}"
+                oninput="updateRoomField('${room.id}', 'name', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Etiqueta flotante corta</label>
+              <input type="text" value="${escapeHtml(room.shortLabel)}"
+                oninput="updateRoomField('${room.id}', 'shortLabel', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Reporta a</label>
+              <input type="text" value="${escapeHtml(room.reportsTo)}"
+                oninput="updateRoomField('${room.id}', 'reportsTo', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Color de piso</label>
+                <input type="color" value="${room.floorColor}"
+                  oninput="updateRoomField('${room.id}', 'floorColor', this.value)"
+                  class="w-full h-9 rounded-xl border border-slate-300 bg-white p-1 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Color acento</label>
+                <input type="color" value="${room.accentColor}"
+                  oninput="updateRoomField('${room.id}', 'accentColor', this.value)"
+                  class="w-full h-9 rounded-xl border border-slate-300 bg-white p-1 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Puestos en esta área (${roomStaff.length})
+              </div>
+              <button type="button" onclick="addStaffDesk('${room.id}')"
+                class="px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-sm">
+                + Agregar Escritorio Aquí
+              </button>
+            </div>
+            ${staffListHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildStaffTabHtml() {
+      const addRoomOptions = state.rooms
+        .map((r) => `<option value="${r.id}" ${r.id === selectedRoomId ? "selected" : ""}>${escapeHtml(r.name)}</option>`)
+        .join("");
+
+      if (!state.staff || state.staff.length === 0) {
+        return `
+          <div class="space-y-3">
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 space-y-2">
+              <div class="text-xs font-extrabold text-blue-950">Agregar Nuevo Puesto / Escritorio</div>
+              <div class="flex gap-1.5">
+                <select id="newDeskRoomSelect" class="flex-1 rounded-xl border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900">
+                  ${addRoomOptions}
+                </select>
+                <button type="button" onclick="addStaffDesk(document.getElementById('newDeskRoomSelect').value)"
+                  class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
+                  + Nuevo Puesto
+                </button>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+              No quedan escritorios en el plano. Agrega uno nuevo o presiona <strong>Deshacer (Ctrl+Z)</strong>.
+            </div>
+          </div>
+        `;
+      }
+
+      const person = state.staff.find((s) => s.id === selectedStaffId) || state.staff[0];
+      selectedStaffId = person.id;
+
+      const listHtml = state.staff
+        .map((s) => {
+          const active = s.id === person.id;
+          const roomObj = state.rooms.find((r) => r.id === s.roomId);
+          return `
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="selectStaffFromLabel('${s.id}')"
+                class="flex-1 min-w-0 text-left px-2.5 py-1.5 rounded-xl border text-xs transition ${
+                  active
+                    ? "bg-amber-50 border-amber-400 text-slate-950 font-bold"
+                    : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                }">
+                <div class="truncate">#${s.num} — ${escapeHtml(s.role)}</div>
+                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(roomObj ? roomObj.name : "")}</div>
+              </button>
+              <button type="button" onclick="deleteStaffDesk('${s.id}')"
+                class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold shrink-0"
+                title="Eliminar escritorio y cargo">
+                ✕
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      const roomOptions = state.rooms
+        .map((r) => `<option value="${r.id}" ${r.id === person.roomId ? "selected" : ""}>${escapeHtml(r.name)}</option>`)
+        .join("");
+
+      return `
+        <div class="space-y-3">
+          <div class="p-2.5 rounded-2xl bg-blue-50 border border-blue-200 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-blue-950">Crear Nuevo Puesto / Escritorio</div>
+            <div class="flex gap-1.5">
+              <select id="newDeskRoomSelect" class="flex-1 min-w-0 rounded-xl border border-blue-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900">
+                ${addRoomOptions}
+              </select>
+              <button type="button" onclick="addStaffDesk(document.getElementById('newDeskRoomSelect').value)"
+                class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
+                + Nuevo Puesto
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              Puestos Activos (${state.staff.length})
+            </div>
+            <div class="max-h-36 overflow-y-auto thin-scroll space-y-1 pr-1">${listHtml}</div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-900">Editar Puesto #${person.num}</div>
+              <button type="button" onclick="deleteStaffDesk('${person.id}')"
+                class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-sm">
+                Eliminar Escritorio / Cargo
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cargo</label>
+              <input type="text" value="${escapeHtml(person.role)}"
+                oninput="updateStaffField('${person.id}', 'role', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Colaborador / Persona</label>
+              <input type="text" value="${escapeHtml(person.person)}"
+                oninput="updateStaffField('${person.id}', 'person', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Área asignada</label>
+              <select onchange="updateStaffField('${person.id}', 'roomId', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900">
+                ${roomOptions}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jefe inmediato</label>
+              <input type="text" value="${escapeHtml(person.boss)}"
+                oninput="updateStaffField('${person.id}', 'boss', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Funciones principales</label>
+              <textarea rows="2" oninput="updateStaffField('${person.id}', 'functions', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800">${escapeHtml(person.functions)}</textarea>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="rotateSelectedDesk('${person.id}')"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+                Girar Escritorio 90°
+              </button>
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 ml-auto">
+                <span>Uniforme:</span>
+                <input type="color" value="${person.desk.shirtColor || "#1e3a8a"}"
+                  oninput="updateStaffShirt('${person.id}', this.value)"
+                  class="w-7 h-7 rounded border border-slate-300 cursor-pointer" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSignsTabHtml() {
+      const kinds = [
+        ["entry", "Entrada (Verde)"],
+        ["exit", "Salida de Emergencia"],
+        ["evac", "Ruta de Evacuación"],
+        ["assembly", "Punto de Encuentro"],
+        ["bath", "Baño / Sanitarios"],
+        ["extinguisher", "Extintor (Rojo)"],
+        ["firstaid", "Botiquín"],
+        ["warning", "Riesgo Eléctrico (Amarillo)"],
+        ["restricted", "Acceso Restringido"],
+        ["area", "Nombre de Área"]
+      ];
+
+      const cards = (state.floorSigns || [])
+        .map((s) => {
+          const isSel = s.id === selectedSignId;
+          const kindOptions = kinds
+            .map(([val, lbl]) => `<option value="${val}" ${s.kind === val ? "selected" : ""}>${lbl}</option>`)
+            .join("");
+          return `
+            <div class="p-2.5 rounded-xl border space-y-2 ${isSel ? "bg-emerald-50/70 border-emerald-400" : "bg-slate-50 border-slate-200"}">
+              <div class="flex items-center justify-between gap-2">
+                <select onchange="updateFloorSignField('${s.id}', 'kind', this.value)"
+                  class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-800">
+                  ${kindOptions}
+                </select>
+                <button type="button" onclick="deleteFloorSign('${s.id}')"
+                  class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">
+                  Eliminar Señal
+                </button>
+              </div>
+              <input type="text" value="${escapeHtml(s.text)}"
+                oninput="updateFloorSignField('${s.id}', 'text', this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-extrabold text-slate-900" />
+              <input type="text" value="${escapeHtml(s.subtext || "")}"
+                oninput="updateFloorSignField('${s.id}', 'subtext', this.value)"
+                placeholder="Subtítulo opcional"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700" />
+              <div class="grid grid-cols-3 gap-1 text-[11px]">
+                <label class="flex items-center justify-between bg-white px-1.5 py-1 rounded-lg border border-slate-200">
+                  <span class="text-slate-500">X:</span>
+                  <input type="number" step="0.5" value="${s.x}"
+                    oninput="updateFloorSignField('${s.id}', 'x', parseFloat(this.value) || 0)"
+                    class="w-11 text-right font-bold text-slate-900" />
+                </label>
+                <label class="flex items-center justify-between bg-white px-1.5 py-1 rounded-lg border border-slate-200">
+                  <span class="text-slate-500">Z:</span>
+                  <input type="number" step="0.5" value="${s.z}"
+                    oninput="updateFloorSignField('${s.id}', 'z', parseFloat(this.value) || 0)"
+                    class="w-11 text-right font-bold text-slate-900" />
+                </label>
+                <label class="flex items-center justify-between bg-white px-1.5 py-1 rounded-lg border border-slate-200">
+                  <span class="text-slate-500">Ancho:</span>
+                  <input type="number" step="0.2" min="0.8" max="6" value="${s.w || 2.0}"
+                    oninput="updateFloorSignField('${s.id}', 'w', parseFloat(this.value) || 2.0)"
+                    class="w-11 text-right font-bold text-slate-900" />
+                </label>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-emerald-950 font-semibold">
+              Señales pintadas en el suelo (${(state.floorSigns || []).length})
+            </div>
+            <button type="button" onclick="addFloorSignItem()"
+              class="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0">
+              + Nueva Señal
+            </button>
+          </div>
+          <div class="space-y-2">${cards || '<div class="text-xs text-slate-500 text-center py-4">Sin señales en el suelo.</div>'}</div>
+        </div>
+      `;
+    }
+
+    // Acciones CRUD de Escritorios/Cargos y Señales
+    function addStaffDesk(targetRoomId) {
+      const room = state.rooms.find((r) => r.id === targetRoomId) || state.rooms[0];
+      if (!room) return;
+      pushUndoSnapshot("Agregar escritorio en " + room.name);
+
+      const countInRoom = state.staff.filter((s) => s.roomId === room.id).length;
+      const col = (countInRoom % 3) - 1;
+      const row = Math.floor(countInRoom / 3) * 1.15;
+      const maxNum = state.staff.reduce((acc, item) => Math.max(acc, item.num || 0), 0);
+
+      const newId = "p_" + Date.now();
+      state.staff.push({
+        id: newId,
+        num: maxNum + 1,
+        role: "Nuevo Cargo #" + (maxNum + 1),
+        person: "Por asignar",
+        roomId: room.id,
+        boss: room.id === "gerencia" ? "Gerente General" : "Director(a) " + room.name,
+        functions: "Funciones asignadas al puesto de trabajo.",
+        desk: {
+          x: Number(Math.max(room.x - room.w / 2 + 1.15, Math.min(room.x + room.w / 2 - 1.15, room.x + col * 1.6)).toFixed(2)),
+          z: Number(Math.max(room.z - room.d / 2 + 1.15, Math.min(room.z + room.d / 2 - 1.15, room.z + (room.doorSide === "south" ? -0.45 + row : 0.55 - row))).toFixed(2)),
+          rotY: room.doorSide === "south" ? 0 : Math.PI,
+          shirtColor: room.accentColor || "#1e3a8a"
+        }
+      });
+
+      selectedStaffId = newId;
+      activeTab = "staff";
+      saveState();
+      rebuildScene3D();
+      renderSidebar();
+      showToast("Nuevo escritorio agregado en " + room.name);
+    }
+
+    function deleteStaffDesk(staffId) {
+      const target = state.staff.find((item) => item.id === staffId);
+      if (!target) return;
+      pushUndoSnapshot("Eliminar " + target.role);
+
+      state.staff = state.staff.filter((item) => item.id !== staffId);
+      state.staff.forEach((item, idx) => {
+        item.num = idx + 1;
+      });
+      if (selectedStaffId === staffId) {
+        selectedStaffId = state.staff[0] ? state.staff[0].id : null;
+      }
+
+      saveState();
+      rebuildScene3D();
+      renderSidebar();
+      showToast("Eliminado: " + target.role + " (Ctrl+Z para deshacer)");
+    }
+
+    function addFloorSignItem() {
+      pushUndoSnapshot("Agregar señal en el suelo");
+      const newId = "fs_" + Date.now();
+      state.floorSigns.push({
+        id: newId,
+        text: "RUTA SEGURA",
+        subtext: "SEÑALIZACIÓN",
+        kind: "evac",
+        x: 0,
+        z: -0.25,
+        w: 2.3,
+        d: 0.72,
+        rotY: 0
+      });
+      selectedSignId = newId;
+      saveState();
+      rebuildFloorSigns3D();
+      renderSidebar();
+      showToast("Nueva señal agregada en el pasillo");
+    }
+
+    function deleteFloorSign(signId) {
+      const target = (state.floorSigns || []).find((item) => item.id === signId);
+      if (!target) return;
+      pushUndoSnapshot('Eliminar señal "' + target.text + '"');
+      state.floorSigns = (state.floorSigns || []).filter((item) => item.id !== signId);
+      if (selectedSignId === signId) {
+        selectedSignId = state.floorSigns[0] ? state.floorSigns[0].id : null;
+      }
+      saveState();
+      rebuildFloorSigns3D();
+      renderSidebar();
+      showToast('Señal "' + target.text + '" eliminada (Ctrl+Z para deshacer)');
+    }
+
+    function updateRoomField(roomId, field, value) {
+      const r = state.rooms.find((item) => item.id === roomId);
+      if (!r) return;
+      r[field] = value;
+      saveState();
+      rebuildScene3D();
+    }
+
+    function updateStaffField(staffId, field, value) {
+      const s = state.staff.find((item) => item.id === staffId);
+      if (!s) return;
+      s[field] = value;
+      if (field === "roomId") {
+        const targetRoom = state.rooms.find((r) => r.id === value);
+        if (targetRoom) {
+          s.desk.x = targetRoom.x;
+          s.desk.z = targetRoom.z + 0.35;
+        }
+      }
+      saveState();
+      rebuildScene3D();
+    }
+
+    function updateStaffShirt(staffId, colorVal) {
+      const s = state.staff.find((item) => item.id === staffId);
+      if (!s) return;
+      s.desk.shirtColor = colorVal;
+      saveState();
+      rebuildScene3D();
+    }
+
+    function rotateSelectedDesk(staffId) {
+      const s = state.staff.find((item) => item.id === staffId);
+      if (!s) return;
+      pushUndoSnapshot("Girar escritorio de " + s.role);
+      s.desk.rotY = Number((((s.desk.rotY || 0) + Math.PI / 2) % (Math.PI * 2)).toFixed(4));
+      saveState();
+      rebuildScene3D();
+      showToast("Escritorio girado 90°");
+    }
+
+    function updateFloorSignField(signId, field, value) {
+      const sign = (state.floorSigns || []).find((item) => item.id === signId);
+      if (!sign) return;
+      sign[field] = value;
+      saveState();
+      rebuildFloorSigns3D();
+    }
+
+    // =========================================================================
+    // 8. EXPORTACIÓN PNG / JSON, IMPORTACIÓN Y RESTABLECIMIENTO
+    // =========================================================================
+    function exportJsonFile() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "aseguradora-proteccion-integral-plano3d.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Respaldo JSON descargado");
+      } catch (err) {
+        showToast("No se pudo exportar el archivo JSON");
+      }
+    }
+
+    function importJsonFile(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.staff)) {
+            throw new Error("Formato JSON inválido");
+          }
+          pushUndoSnapshot("Cargar respaldo JSON");
+          state = parsed;
+          if (!Array.isArray(state.floorSigns)) state.floorSigns = [];
+          selectedRoomId = state.rooms[0] ? state.rooms[0].id : null;
+          selectedStaffId = state.staff[0] ? state.staff[0].id : null;
+          saveState();
+          rebuildScene3D();
+          renderSidebar();
+          toggleExportModal(false);
+          showToast("Plano JSON cargado correctamente");
+        } catch (err) {
+          showToast("Error leyendo el archivo JSON");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportPngSnapshot() {
+      try {
+        if (!renderer || !scene || !camera) return;
+        renderer.render(scene, camera);
+        const dataUrl = renderer.domElement.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "aseguradora-proteccion-integral-plano3d.png";
+        a.click();
+        showToast("Imagen PNG descargada");
+      } catch (err) {
+        showToast("No se pudo exportar la imagen PNG");
+      }
+    }
+
+    function resetDefaultProject() {
+      pushUndoSnapshot("Restablecer proyecto completo");
+      state = cloneData(DEFAULT_DATA);
+      selectedRoomId = "gerencia";
+      selectedStaffId = "p1";
+      selectedSignId = "fs_entrada";
+      saveState();
+      rebuildScene3D();
+      renderSidebar();
+      showToast("Plano restablecido a los valores iniciales");
+    }
+
+    // =========================================================================
+    // 9. ARRANQUE SEGURO
+    // =========================================================================
+    window.__bootApp3D = function () {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initThreeScene);
+      } else {
+        initThreeScene();
+      }
+    };
+
+    if (window.THREE) {
+      window.__bootApp3D();
+    }
+  </script>
+</body>
+</html>

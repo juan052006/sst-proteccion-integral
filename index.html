@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SST en Aseguradora Protección Integral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<aside id="side"><h1>SST en Protección Integral</h1><p>Herramienta para desarrolladores y colaboradores</p>
+<nav id="nav"><a href="#empresa">🏢 La empresa</a><a href="#matriz">📊 Matriz de peligros</a><a href="#pausas">🤸 Pausas activas</a><a href="#fatiga">⏱️ Temporizador de fatiga</a><a href="#galeria">🖼️ Galería antes y después</a><a href="#flujograma">🚨 Flujogramas de emergencia</a><a href="#glosario">📖 Glosario SST</a><a href="#puesto">🪑 Puesto ideal</a><a href="#plano">🧊 Plano 3D</a><a href="#chequeo">✅ Lista de chequeo QA</a></nav></aside>
+<button id="menuBtn" aria-label="Menú">☰</button>
+<main><section id="empresa"><div class="hero"><span class="hero-tag">🛡️ Seguridad y Salud en el Trabajo</span><h2>Aseguradora Protección Integral S.A.S.</h2>
+<p>Empresa ficticia del sector asegurador con un área de desarrollo web y sistemas. Es la empresa base de todas las actividades de esta guía.</p>
+<div class="hero-btn"><a href="#matriz">Ver matriz de peligros</a><a href="#galeria" class="sec">Ver galería</a></div></div>
+<div class="stats"><div><b>12</b>trabajadores</div><div><b>6</b>áreas identificadas</div><div><b>20</b>peligros registrados</div><div><b>30</b>términos de SST</div></div>
+<div class="tabla"><table><thead><tr><th>Área</th><th>Uso principal</th></tr></thead><tbody>
+<tr><td><b>Gerencia</b></td><td>Dirección, coordinación y decisiones de la empresa.</td></tr>
+<tr><td><b>Administrativa y financiera</b></td><td>Gestión contable, de personal y trámites internos.</td></tr>
+<tr><td><b>Comercial</b></td><td>Venta de pólizas y atención a clientes y visitantes.</td></tr>
+<tr><td><b>Servicio al cliente y operaciones</b></td><td>Atención de consultas, peticiones y seguimiento de trámites.</td></tr>
+<tr><td><b>Técnica y siniestros</b></td><td>Análisis y gestión de reclamaciones y siniestros.</td></tr>
+<tr><td><b>Desarrollo web y sistemas</b></td><td>Programación, pruebas y soporte de aplicaciones; administración de equipos y redes.</td></tr></tbody></table></div>
+<h3>Función del área TI</h3><p>Diseñar, programar, probar y mantener las soluciones de software, y administrar los equipos, redes y servicios tecnológicos.</p>
+<h3>Recomendaciones generales de SST</h3><ul><li>Mantener pasillos, accesos y salidas libres de obstáculos.</li><li>Organizar y asegurar los cables de computadores, monitores y equipos de red.</li><li>Revisar periódicamente tomacorrientes, multitomas y conexiones eléctricas.</li><li>Ajustar los puestos de trabajo para una postura cómoda y neutral.</li><li>Aplicar pausas activas y la regla 20-20-20 durante la jornada.</li></ul></section><section id="matriz"><h2>Matriz de peligros</h2><p class="lead">Filtra por nivel de riesgo o por tipo de peligro. Toca una tarjeta o una etiqueta para ver solo esos peligros.</p>
+<div class="riesgos" id="riesgos"></div>
+<div class="chips" id="chips"></div>
+<div class="filtros"><input id="fTexto" placeholder="Buscar peligro o ATEL…"><span id="fCont" class="cont"></span><button class="sec" id="fLimpiar">Limpiar filtros</button></div>
+<div class="tabla"><table><thead><tr><th>#</th><th>Tipo</th><th>Nivel</th><th>Peligro</th><th>Posible ATEL</th><th>Control</th></tr></thead><tbody id="tbMatriz"></tbody></table></div></section><section id="pausas"><h2>Pausas activas guiadas</h2>
+<div class="tabs" id="rutTabs"></div>
+<div class="card" id="rutina"><h3 id="rutTitulo"></h3><p id="rutPaso" class="grande"></p><div class="reloj" id="rutReloj">—</div>
+<div class="botones"><button id="rutIni">Iniciar rutina</button><button id="rutStop" class="sec">Detener</button></div></div></section><section id="fatiga"><h2>Temporizador de fatiga para programadores</h2>
+<div class="card"><p>Regla 20-20-20: cada 20 minutos, mira a 20 pies (6 m) durante 20 segundos. Cada hora, una pausa activa de 5 minutos.</p>
+<div class="reloj" id="fatReloj">20:00</div><p id="fatEstado" class="grande">Detenido</p>
+<div class="botones"><button id="fatIni">Iniciar</button><button id="fatStop" class="sec">Reiniciar</button></div></div></section><section id="galeria"><h2>Galería de peligros: antes y después</h2><p class="nota">Coloca tus fotos en la carpeta <code>img/</code> con los nombres <code>01.png</code> a <code>20.png</code>.</p><div class="chips" id="galChips"></div><div class="grid" id="gal"></div></section><section id="flujograma"><h2>Flujogramas de emergencia</h2><p class="lead">Evacuación sísmica: actores, roles y responsabilidades (brigadista, líder de evacuación, personal TI, coordinador SST y organismos de socorro).</p><div class="card flu"><img src="img/flujograma.png" alt="Flujograma BPMN de evacuación sísmica" onerror="this.replaceWith('Coloca tu flujograma en img/flujograma.png')"></div></section><section id="glosario"><h2>Glosario SST</h2><input id="gBus" placeholder="Buscar entre los 30 términos…"><div class="grid" id="glo"></div></section><section id="puesto"><h2>Puesto ideal</h2>
+<ul class="medidas"><li>Monitor con el borde superior a la altura de los ojos, a 50–70 cm.</li><li>Codos y rodillas a 90°, pies apoyados en el piso o reposapiés.</li><li>Respaldo con soporte lumbar y silla regulable.</li><li>Luz natural lateral, sin reflejos en la pantalla.</li><li>Teclado y mouse ergonómicos con apoyo de muñecas.</li><li>Cables en canaleta, fuera de las zonas de paso.</li></ul>
+</section><section id="plano"><h2>Plano 3D</h2><p class="lead">Maqueta editable de la oficina con rutas de evacuación y señalética. <a href="plano.html" target="_blank">Abrir en pantalla completa ↗</a></p><iframe class="plano" src="plano.html" title="Plano 3D"></iframe></section><section id="chequeo"><h2>Lista de chequeo QA</h2><p class="nota">Tus marcas se guardan en este navegador.</p><div id="qa"></div><div class="barra"><div id="qaBar"></div></div><p id="qaTxt"></p></section></main>
+<div id="lb" hidden><div class="lbc"><button class="lbx" id="lbX" aria-label="Cerrar">✕</button><button class="lbn l" id="lbP" aria-label="Anterior">‹</button><button class="lbn r" id="lbN" aria-label="Siguiente">›</button><div id="lbBody"></div></div></div>
+<script src="peligros.js"></script><script src="glosario.js"></script><script src="app.js"></script></body></html>
