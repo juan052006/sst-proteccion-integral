@@ -1,35 +1,562 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SST en Aseguradora Protección Integral</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<aside id="side"><h1>SST en Protección Integral</h1><p>Herramienta para desarrolladores y colaboradores</p>
-<nav id="nav"><a href="#empresa">🏢 La empresa</a><a href="#matriz">📊 Matriz de peligros</a><a href="#pausas">🤸 Pausas activas</a><a href="#fatiga">⏱️ Temporizador de fatiga</a><a href="#galeria">🖼️ Galería antes y después</a><a href="#flujograma">🚨 Flujogramas de emergencia</a><a href="#glosario">📖 Glosario SST</a><a href="#puesto">🪑 Puesto ideal</a><a href="#plano">🧊 Plano 3D</a><a href="#chequeo">✅ Lista de chequeo QA</a></nav></aside>
-<button id="menuBtn" aria-label="Menú">☰</button>
-<main><section id="empresa"><div class="hero"><span class="hero-tag">🛡️ Seguridad y Salud en el Trabajo</span><h2>Aseguradora Protección Integral S.A.S.</h2>
-<p>Empresa ficticia del sector asegurador con un área de desarrollo web y sistemas. Es la empresa base de todas las actividades de esta guía.</p>
-<div class="hero-btn"><a href="#matriz">Ver matriz de peligros</a><a href="#galeria" class="sec">Ver galería</a></div></div>
-<div class="stats"><div><b>12</b>trabajadores</div><div><b>6</b>áreas identificadas</div><div><b>20</b>peligros registrados</div><div><b>30</b>términos de SST</div></div>
-<div class="tabla"><table><thead><tr><th>Área</th><th>Uso principal</th></tr></thead><tbody>
-<tr><td><b>Gerencia</b></td><td>Dirección, coordinación y decisiones de la empresa.</td></tr>
-<tr><td><b>Administrativa y financiera</b></td><td>Gestión contable, de personal y trámites internos.</td></tr>
-<tr><td><b>Comercial</b></td><td>Venta de pólizas y atención a clientes y visitantes.</td></tr>
-<tr><td><b>Servicio al cliente y operaciones</b></td><td>Atención de consultas, peticiones y seguimiento de trámites.</td></tr>
-<tr><td><b>Técnica y siniestros</b></td><td>Análisis y gestión de reclamaciones y siniestros.</td></tr>
-<tr><td><b>Desarrollo web y sistemas</b></td><td>Programación, pruebas y soporte de aplicaciones; administración de equipos y redes.</td></tr></tbody></table></div>
-<h3>Función del área TI</h3><p>Diseñar, programar, probar y mantener las soluciones de software, y administrar los equipos, redes y servicios tecnológicos.</p>
-<h3>Recomendaciones generales de SST</h3><ul><li>Mantener pasillos, accesos y salidas libres de obstáculos.</li><li>Organizar y asegurar los cables de computadores, monitores y equipos de red.</li><li>Revisar periódicamente tomacorrientes, multitomas y conexiones eléctricas.</li><li>Ajustar los puestos de trabajo para una postura cómoda y neutral.</li><li>Aplicar pausas activas y la regla 20-20-20 durante la jornada.</li></ul></section><section id="matriz"><h2>Matriz de peligros</h2><p class="lead">Filtra por nivel de riesgo o por tipo de peligro. Toca una tarjeta o una etiqueta para ver solo esos peligros.</p>
-<div class="riesgos" id="riesgos"></div>
-<div class="chips" id="chips"></div>
-<div class="filtros"><input id="fTexto" placeholder="Buscar peligro o ATEL…"><span id="fCont" class="cont"></span><button class="sec" id="fLimpiar">Limpiar filtros</button></div>
-<div class="tabla"><table><thead><tr><th>#</th><th>Tipo</th><th>Nivel</th><th>Peligro</th><th>Posible ATEL</th><th>Control</th></tr></thead><tbody id="tbMatriz"></tbody></table></div></section><section id="pausas"><h2>Pausas activas guiadas</h2>
-<div class="tabs" id="rutTabs"></div>
-<div class="card" id="rutina"><h3 id="rutTitulo"></h3><p id="rutPaso" class="grande"></p><div class="reloj" id="rutReloj">—</div>
-<div class="botones"><button id="rutIni">Iniciar rutina</button><button id="rutStop" class="sec">Detener</button></div></div></section><section id="fatiga"><h2>Temporizador de fatiga para programadores</h2>
-<div class="card"><p>Regla 20-20-20: cada 20 minutos, mira a 20 pies (6 m) durante 20 segundos. Cada hora, una pausa activa de 5 minutos.</p>
-<div class="reloj" id="fatReloj">20:00</div><p id="fatEstado" class="grande">Detenido</p>
-<div class="botones"><button id="fatIni">Iniciar</button><button id="fatStop" class="sec">Reiniciar</button></div></div></section><section id="galeria"><h2>Galería de peligros: antes y después</h2><p class="nota">Coloca tus fotos en la carpeta <code>img/</code> con los nombres <code>01.png</code> a <code>20.png</code>.</p><div class="chips" id="galChips"></div><div class="grid" id="gal"></div></section><section id="flujograma"><h2>Flujogramas de emergencia</h2><p class="lead">Evacuación sísmica: actores, roles y responsabilidades (brigadista, líder de evacuación, personal TI, coordinador SST y organismos de socorro).</p><div class="card flu"><img src="img/flujograma.png" alt="Flujograma BPMN de evacuación sísmica" onerror="this.replaceWith('Coloca tu flujograma en img/flujograma.png')"></div></section><section id="glosario"><h2>Glosario SST</h2><input id="gBus" placeholder="Buscar entre los 30 términos…"><div class="grid" id="glo"></div></section><section id="puesto"><h2>Puesto ideal</h2>
-<ul class="medidas"><li>Monitor con el borde superior a la altura de los ojos, a 50–70 cm.</li><li>Codos y rodillas a 90°, pies apoyados en el piso o reposapiés.</li><li>Respaldo con soporte lumbar y silla regulable.</li><li>Luz natural lateral, sin reflejos en la pantalla.</li><li>Teclado y mouse ergonómicos con apoyo de muñecas.</li><li>Cables en canaleta, fuera de las zonas de paso.</li></ul>
-</section><section id="plano"><h2>Plano 3D</h2><p class="lead">Maqueta editable de la oficina con rutas de evacuación y señalética. <a href="plano.html" target="_blank">Abrir en pantalla completa ↗</a></p><iframe class="plano" src="plano.html" title="Plano 3D"></iframe></section><section id="chequeo"><h2>Lista de chequeo QA</h2><p class="nota">Tus marcas se guardan en este navegador.</p><div id="qa"></div><div class="barra"><div id="qaBar"></div></div><p id="qaTxt"></p></section></main>
-<div id="lb" hidden><div class="lbc"><button class="lbx" id="lbX" aria-label="Cerrar">✕</button><button class="lbn l" id="lbP" aria-label="Anterior">‹</button><button class="lbn r" id="lbN" aria-label="Siguiente">›</button><div id="lbBody"></div></div></div>
-<script src="peligros.js"></script><script src="glosario.js"></script><script src="app.js"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SST en Aseguradora Protección Integral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="side">
+    <h1>SST en Protección Integral</h1>
+    <p>Herramienta para desarrolladores y colaboradores</p>
+    <div class="side-progress">
+      <div class="side-progress-top">
+        <span>Avance SST y QA</span>
+        <b id="sidePct">0%</b>
+      </div>
+      <div class="barra"><div id="sideBar"></div></div>
+    </div>
+    <nav id="nav">
+      <a href="#empresa">🏢 La empresa</a>
+      <a href="#matriz">📊 Matriz de peligros</a>
+      <a href="#pausas">🤸 Pausas activas</a>
+      <a href="#fatiga">⏱️ Temporizador de fatiga</a>
+      <a href="#galeria">🖼️ Galería antes y después</a>
+      <a href="#flujograma">🚨 Flujogramas de emergencia</a>
+      <a href="#glosario">📖 Glosario SST</a>
+      <a href="#puesto">🪑 Puesto ideal</a>
+      <a href="#plano">🧊 Plano 3D</a>
+      <a href="#chequeo">✅ Lista de chequeo QA</a>
+    </nav>
+  </aside>
+
+  <button id="menuBtn" aria-label="Menú">☰</button>
+
+  <main>
+    <section id="empresa">
+      <div class="hero">
+        <span class="hero-tag">🛡️ Seguridad y Salud en el Trabajo</span>
+        <h2>Aseguradora Protección Integral S.A.S.</h2>
+        <p>Empresa ficticia del sector asegurador con un área de desarrollo web y sistemas. Es la empresa base de todas las actividades de esta guía.</p>
+        <div class="hero-btn">
+          <a href="#matriz">Ver matriz de peligros</a>
+          <a href="#galeria" class="sec">Ver galería</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div><b>12</b>trabajadores</div>
+        <div><b>6</b>áreas identificadas</div>
+        <div><b>20</b>peligros registrados</div>
+        <div><b>30</b>términos de SST</div>
+      </div>
+
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th>Área</th><th>Uso principal</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Gerencia</b></td><td>Dirección, coordinación y decisiones de la empresa.</td></tr>
+            <tr><td><b>Administrativa y financiera</b></td><td>Gestión contable, de personal y trámites internos.</td></tr>
+            <tr><td><b>Comercial</b></td><td>Venta de pólizas y atención a clientes y visitantes.</td></tr>
+            <tr><td><b>Servicio al cliente y operaciones</b></td><td>Atención de consultas, peticiones y seguimiento de trámites.</td></tr>
+            <tr><td><b>Técnica y siniestros</b></td><td>Análisis y gestión de reclamaciones y siniestros.</td></tr>
+            <tr><td><b>Desarrollo web y sistemas</b></td><td>Programación, pruebas y soporte de aplicaciones; administración de equipos y redes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Función del área TI</h3>
+      <p>Diseñar, programar, probar y mantener las soluciones de software, y administrar los equipos, redes y servicios tecnológicos.</p>
+
+      <h3>Recomendaciones generales de SST</h3>
+      <ul>
+        <li>Mantener pasillos, accesos y salidas libres de obstáculos.</li>
+        <li>Organizar y asegurar los cables de computadores, monitores y equipos de red.</li>
+        <li>Revisar periódicamente tomacorrientes, multitomas y conexiones eléctricas.</li>
+        <li>Ajustar los puestos de trabajo para una postura cómoda y neutral.</li>
+        <li>Aplicar pausas activas y la regla 20-20-20 durante la jornada.</li>
+      </ul>
+    </section>
+
+    <section id="matriz">
+      <h2>Matriz de peligros</h2>
+      <p class="lead">Filtra por nivel de riesgo o por tipo de peligro. Toca una tarjeta o una etiqueta para ver solo esos peligros.</p>
+      <div class="riesgos" id="riesgos"></div>
+      <div class="chips" id="chips"></div>
+      <div class="filtros">
+        <input id="fTexto" placeholder="Buscar peligro o ATEL…">
+        <span id="fCont" class="cont"></span>
+        <button class="sec" id="fLimpiar">Limpiar filtros</button>
+      </div>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Tipo</th><th>Nivel</th><th>Peligro</th><th>Posible ATEL</th><th>Control</th></tr>
+          </thead>
+          <tbody id="tbMatriz"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pausas">
+      <h2>Pausas activas guiadas</h2>
+      <p class="lead">Cada rutina incluye 4 ejercicios con su guía visual en <code>img/</code>. Selecciona una rutina o haz clic en cualquiera de las 4 tarjetas.</p>
+      <div class="tabs" id="rutTabs"></div>
+      <div class="card rutina-box" id="rutina">
+        <div class="rutina-grid">
+          <div class="rutina-media" id="rutFotoBox"></div>
+          <div class="rutina-info">
+            <span class="tag" id="rutBadge">Ejercicio 1 de 4</span>
+            <h3 id="rutTitulo"></h3>
+            <p id="rutPaso" class="grande"></p>
+            <p class="nota" id="rutTip"></p>
+            <div class="reloj" id="rutReloj">—</div>
+            <div class="botones">
+              <button id="rutIni">Iniciar rutina</button>
+              <button id="rutAnt" class="sec">Anterior</button>
+              <button id="rutSig" class="sec">Siguiente</button>
+              <button id="rutStop" class="sec">Detener</button>
+            </div>
+          </div>
+        </div>
+        <div class="pausa-mini-grid" id="rutMiniGrid"></div>
+      </div>
+    </section>
+
+    <section id="fatiga">
+      <h2>Temporizador de fatiga para programadores</h2>
+      <div class="card">
+        <p>Regla 20-20-20: cada 20 minutos, mira a 20 pies (6 m) durante 20 segundos. Cada hora, una pausa activa de 5 minutos.</p>
+        <div class="reloj" id="fatReloj">20:00</div>
+        <p id="fatEstado" class="grande">Detenido</p>
+        <div class="botones">
+          <button id="fatIni">Iniciar</button>
+          <button id="fatStop" class="sec">Reiniciar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <h2>Galería de peligros: antes y después</h2>
+      <p class="nota">Coloca tus fotos en la carpeta <code>img/</code> con los nombres <code>01.png</code> a <code>20.png</code>.</p>
+      <div class="chips" id="galChips"></div>
+      <div class="grid" id="gal"></div>
+    </section>
+
+    <section id="flujograma">
+      <h2>Flujogramas de emergencia</h2>
+      <p class="lead">Protocolos BPMN / UML con carriles (<em>swimlanes</em>), actores, roles y paso a paso de actuación para emergencias en la oficina y el área TI.</p>
+      <div class="tabs" id="fluTabs"></div>
+      <div id="fluContenido"></div>
+    </section>
+
+    <section id="glosario">
+      <h2>Glosario SST</h2>
+      <p class="lead">Términos clave de SST con imagen de referencia en <code>img/glosario_01.png</code> a <code>img/glosario_30.png</code>. Haz clic en cualquier imagen para ampliarla.</p>
+      <input id="gBus" placeholder="Buscar entre los 30 términos…">
+      <div class="grid" id="glo"></div>
+    </section>
+
+    <section id="puesto">
+      <h2>Puesto ideal</h2>
+      <p class="lead">Haz clic sobre cada zona del puesto de trabajo en el diagrama interactivo para revisar medidas ergonómicas y controles.</p>
+      <div class="puesto-layout">
+        <div class="puesto-svg-card">
+          <svg id="puestoSvg" viewBox="0 0 620 390" role="img" aria-label="Diagrama interactivo del puesto de trabajo ideal">
+            <defs>
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4338ca" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.08"/>
+              </linearGradient>
+              <linearGradient id="deskGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#6d28d9"/>
+                <stop offset="100%" stop-color="#4338ca"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="620" height="390" rx="18" fill="url(#wallGrad)"/>
+            <!-- Ventana / Luz lateral -->
+            <g class="hotspot" data-spot="luz">
+              <rect x="28" y="26" width="96" height="132" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+              <line x1="76" y1="26" x2="76" y2="158" stroke="#0284c7" stroke-width="2"/>
+              <line x1="28" y1="92" x2="124" y2="92" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="102" cy="48" r="14" fill="#fde047" opacity="0.9"/>
+              <text x="76" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Luz lateral</text>
+            </g>
+            <!-- Monitor -->
+            <g class="hotspot" data-spot="monitor">
+              <rect x="235" y="56" width="170" height="106" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="3"/>
+              <rect x="245" y="66" width="150" height="84" rx="6" fill="#38bdf8" opacity="0.25"/>
+              <line x1="320" y1="162" x2="320" y2="196" stroke="#64748b" stroke-width="7"/>
+              <rect x="286" y="194" width="68" height="8" rx="4" fill="#475569"/>
+              <line x1="235" y1="56" x2="405" y2="56" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 4"/>
+              <text x="320" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Monitor · 50–70 cm</text>
+            </g>
+            <!-- Escritorio -->
+            <g class="hotspot" data-spot="cables">
+              <rect x="165" y="202" width="380" height="18" rx="6" fill="url(#deskGrad)"/>
+              <rect x="185" y="220" width="12" height="125" fill="#475569"/>
+              <rect x="515" y="220" width="12" height="125" fill="#475569"/>
+              <!-- Canaleta de cables -->
+              <rect x="255" y="222" width="150" height="14" rx="5" fill="#0f172a" stroke="#a5b4fc" stroke-width="2"/>
+              <path d="M320 202 C320 214, 300 215, 295 224" fill="none" stroke="#38bdf8" stroke-width="3"/>
+              <text x="330" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Canaleta y cables ordenados</text>
+            </g>
+            <!-- Teclado y mouse -->
+            <g class="hotspot" data-spot="teclado">
+              <rect x="245" y="186" width="105" height="14" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+              <ellipse cx="382" cy="193" rx="14" ry="8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+              <text x="320" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#a5b4fc">Teclado y mouse</text>
+            </g>
+            <!-- Silla ergonómica -->
+            <g class="hotspot" data-spot="silla">
+              <rect x="115" y="112" width="18" height="126" rx="8" fill="#7c3aed"/>
+              <ellipse cx="124" cy="168" rx="13" ry="22" fill="#c4b5fd" opacity="0.85"/>
+              <rect x="115" y="234" width="84" height="14" rx="6" fill="#5b21b6"/>
+              <line x1="155" y1="248" x2="155" y2="335" stroke="#475569" stroke-width="7"/>
+              <line x1="115" y1="336" x2="195" y2="336" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+              <text x="124" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Silla lumbar</text>
+            </g>
+            <!-- Persona / Ángulos 90° -->
+            <g class="hotspot" data-spot="postura">
+              <circle cx="176" cy="116" r="18" fill="#fDBA74" stroke="#9a3412" stroke-width="2"/>
+              <path d="M176 134 L176 218 L238 218 L238 296" fill="none" stroke="#ea580c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M176 154 L224 176 L262 192" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Reposapiés / piso -->
+              <rect x="216" y="296" width="54" height="10" rx="4" fill="#10b981"/>
+              <circle cx="238" cy="218" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+              <circle cx="238" cy="296" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+              <text x="218" y="326" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Ángulos de 90° y pies apoyados</text>
+            </g>
+          </svg>
+          <div class="spot-chips" id="spotChips"></div>
+        </div>
+
+        <div class="card puesto-detalle" id="puestoDetalle"></div>
+      </div>
+
+      <h3>Lista rápida de medidas ergonómicas</h3>
+      <ul class="medidas">
+        <li>Monitor con el borde superior a la altura de los ojos, a 50–70 cm.</li>
+        <li>Codos y rodillas a 90°, pies apoyados en el piso o reposapiés.</li>
+        <li>Respaldo con soporte lumbar y silla regulable.</li>
+        <li>Luz natural lateral, sin reflejos en la pantalla.</li>
+        <li>Teclado y mouse ergonómicos con apoyo de muñecas.</li>
+        <li>Cables en canaleta, fuera de las zonas de paso.</li>
+      </ul>
+    </section>
+
+    <section id="plano">
+      <h2>Plano 3D</h2>
+      <p class="lead">Maqueta editable de la oficina con rutas de evacuación y señalética. <a href="plano.html" target="_blank">Abrir en pantalla completa ↗</a></p>
+      <iframe class="plano" src="plano.html" title="Plano 3D"></iframe>
+    </section>
+
+    <section id="chequeo">
+      <h2>Lista de chequeo QA</h2>
+      <p class="nota">Tus marcas se guardan en este navegador.</p>
+      <div id="qa"></div>
+      <div class="barra"><div id="qaBar"></div></div>
+      <p id="qaTxt"></p>
+    </section>
+  </main>
+
+  <div id="lb" hidden>
+    <div class="lbc">
+      <button class="lbx" id="lbX" aria-label="Cerrar">✕</button>
+      <button class="lbn l" id="lbP" aria-label="Anterior">‹</button>
+      <button class="lbn r" id="lbN" aria-label="Siguiente">›</button>
+      <div id="lbBody"></div>
+    </div>
+  </div>
+
+  <script src="peligros.js"></script>
+  <script src="glosario.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SST en Aseguradora Protección Integral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="side">
+    <h1>SST en Protección Integral</h1>
+    <p>Herramienta para desarrolladores y colaboradores</p>
+    <div class="side-progress">
+      <div class="side-progress-top">
+        <span>Avance SST y QA</span>
+        <b id="sidePct">0%</b>
+      </div>
+      <div class="barra"><div id="sideBar"></div></div>
+    </div>
+    <nav id="nav">
+      <a href="#empresa">🏢 La empresa</a>
+      <a href="#matriz">📊 Matriz de peligros</a>
+      <a href="#pausas">🤸 Pausas activas</a>
+      <a href="#fatiga">⏱️ Temporizador de fatiga</a>
+      <a href="#galeria">🖼️ Galería antes y después</a>
+      <a href="#flujograma">🚨 Flujogramas de emergencia</a>
+      <a href="#glosario">📖 Glosario SST</a>
+      <a href="#puesto">🪑 Puesto ideal</a>
+      <a href="#plano">🧊 Plano 3D</a>
+      <a href="#chequeo">✅ Lista de chequeo QA</a>
+    </nav>
+  </aside>
+
+  <button id="menuBtn" aria-label="Menú">☰</button>
+
+  <main>
+    <section id="empresa">
+      <div class="hero">
+        <span class="hero-tag">🛡️ Seguridad y Salud en el Trabajo</span>
+        <h2>Aseguradora Protección Integral S.A.S.</h2>
+        <p>Empresa ficticia del sector asegurador con un área de desarrollo web y sistemas. Es la empresa base de todas las actividades de esta guía.</p>
+        <div class="hero-btn">
+          <a href="#matriz">Ver matriz de peligros</a>
+          <a href="#galeria" class="sec">Ver galería</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div><b>12</b>trabajadores</div>
+        <div><b>6</b>áreas identificadas</div>
+        <div><b>20</b>peligros registrados</div>
+        <div><b>30</b>términos de SST</div>
+      </div>
+
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th>Área</th><th>Uso principal</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Gerencia</b></td><td>Dirección, coordinación y decisiones de la empresa.</td></tr>
+            <tr><td><b>Administrativa y financiera</b></td><td>Gestión contable, de personal y trámites internos.</td></tr>
+            <tr><td><b>Comercial</b></td><td>Venta de pólizas y atención a clientes y visitantes.</td></tr>
+            <tr><td><b>Servicio al cliente y operaciones</b></td><td>Atención de consultas, peticiones y seguimiento de trámites.</td></tr>
+            <tr><td><b>Técnica y siniestros</b></td><td>Análisis y gestión de reclamaciones y siniestros.</td></tr>
+            <tr><td><b>Desarrollo web y sistemas</b></td><td>Programación, pruebas y soporte de aplicaciones; administración de equipos y redes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Función del área TI</h3>
+      <p>Diseñar, programar, probar y mantener las soluciones de software, y administrar los equipos, redes y servicios tecnológicos.</p>
+
+      <h3>Recomendaciones generales de SST</h3>
+      <ul>
+        <li>Mantener pasillos, accesos y salidas libres de obstáculos.</li>
+        <li>Organizar y asegurar los cables de computadores, monitores y equipos de red.</li>
+        <li>Revisar periódicamente tomacorrientes, multitomas y conexiones eléctricas.</li>
+        <li>Ajustar los puestos de trabajo para una postura cómoda y neutral.</li>
+        <li>Aplicar pausas activas y la regla 20-20-20 durante la jornada.</li>
+      </ul>
+    </section>
+
+    <section id="matriz">
+      <h2>Matriz de peligros</h2>
+      <p class="lead">Filtra por nivel de riesgo o por tipo de peligro. Toca una tarjeta o una etiqueta para ver solo esos peligros.</p>
+      <div class="riesgos" id="riesgos"></div>
+      <div class="chips" id="chips"></div>
+      <div class="filtros">
+        <input id="fTexto" placeholder="Buscar peligro o ATEL…">
+        <span id="fCont" class="cont"></span>
+        <button class="sec" id="fLimpiar">Limpiar filtros</button>
+      </div>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Tipo</th><th>Nivel</th><th>Peligro</th><th>Posible ATEL</th><th>Control</th></tr>
+          </thead>
+          <tbody id="tbMatriz"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pausas">
+      <h2>Pausas activas guiadas</h2>
+      <p class="lead">Cada rutina incluye 4 ejercicios con su guía visual en <code>img/</code>. Selecciona una rutina o haz clic en cualquiera de las 4 tarjetas.</p>
+      <div class="tabs" id="rutTabs"></div>
+      <div class="card rutina-box" id="rutina">
+        <div class="rutina-grid">
+          <div class="rutina-media" id="rutFotoBox"></div>
+          <div class="rutina-info">
+            <span class="tag" id="rutBadge">Ejercicio 1 de 4</span>
+            <h3 id="rutTitulo"></h3>
+            <p id="rutPaso" class="grande"></p>
+            <p class="nota" id="rutTip"></p>
+            <div class="reloj" id="rutReloj">—</div>
+            <div class="botones">
+              <button id="rutIni">Iniciar rutina</button>
+              <button id="rutAnt" class="sec">Anterior</button>
+              <button id="rutSig" class="sec">Siguiente</button>
+              <button id="rutStop" class="sec">Detener</button>
+            </div>
+          </div>
+        </div>
+        <div class="pausa-mini-grid" id="rutMiniGrid"></div>
+      </div>
+    </section>
+
+    <section id="fatiga">
+      <h2>Temporizador de fatiga para programadores</h2>
+      <div class="card">
+        <p>Regla 20-20-20: cada 20 minutos, mira a 20 pies (6 m) durante 20 segundos. Cada hora, una pausa activa de 5 minutos.</p>
+        <div class="reloj" id="fatReloj">20:00</div>
+        <p id="fatEstado" class="grande">Detenido</p>
+        <div class="botones">
+          <button id="fatIni">Iniciar</button>
+          <button id="fatStop" class="sec">Reiniciar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <h2>Galería de peligros: antes y después</h2>
+      <p class="nota">Coloca tus fotos en la carpeta <code>img/</code> con los nombres <code>01.png</code> a <code>20.png</code>.</p>
+      <div class="chips" id="galChips"></div>
+      <div class="grid" id="gal"></div>
+    </section>
+
+    <section id="flujograma">
+      <h2>Flujogramas de emergencia</h2>
+      <p class="lead">Protocolos BPMN / UML con carriles (<em>swimlanes</em>), actores, roles y paso a paso de actuación para emergencias en la oficina y el área TI.</p>
+      <div class="tabs" id="fluTabs"></div>
+      <div id="fluContenido"></div>
+    </section>
+
+    <section id="glosario">
+      <h2>Glosario SST</h2>
+      <p class="lead">Términos clave de SST con imagen de referencia en <code>img/glosario_01.png</code> a <code>img/glosario_30.png</code>. Haz clic en cualquier imagen para ampliarla.</p>
+      <input id="gBus" placeholder="Buscar entre los 30 términos…">
+      <div class="grid" id="glo"></div>
+    </section>
+
+    <section id="puesto">
+      <h2>Puesto ideal</h2>
+      <p class="lead">Haz clic sobre cada zona del puesto de trabajo en el diagrama interactivo para revisar medidas ergonómicas y controles.</p>
+      <div class="puesto-layout">
+        <div class="puesto-svg-card">
+          <svg id="puestoSvg" viewBox="0 0 620 390" role="img" aria-label="Diagrama interactivo del puesto de trabajo ideal">
+            <defs>
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4338ca" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.08"/>
+              </linearGradient>
+              <linearGradient id="deskGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#6d28d9"/>
+                <stop offset="100%" stop-color="#4338ca"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="620" height="390" rx="18" fill="url(#wallGrad)"/>
+            <!-- Ventana / Luz lateral -->
+            <g class="hotspot" data-spot="luz">
+              <rect x="28" y="26" width="96" height="132" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+              <line x1="76" y1="26" x2="76" y2="158" stroke="#0284c7" stroke-width="2"/>
+              <line x1="28" y1="92" x2="124" y2="92" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="102" cy="48" r="14" fill="#fde047" opacity="0.9"/>
+              <text x="76" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Luz lateral</text>
+            </g>
+            <!-- Monitor -->
+            <g class="hotspot" data-spot="monitor">
+              <rect x="235" y="56" width="170" height="106" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="3"/>
+              <rect x="245" y="66" width="150" height="84" rx="6" fill="#38bdf8" opacity="0.25"/>
+              <line x1="320" y1="162" x2="320" y2="196" stroke="#64748b" stroke-width="7"/>
+              <rect x="286" y="194" width="68" height="8" rx="4" fill="#475569"/>
+              <line x1="235" y1="56" x2="405" y2="56" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 4"/>
+              <text x="320" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Monitor · 50–70 cm</text>
+            </g>
+            <!-- Escritorio -->
+            <g class="hotspot" data-spot="cables">
+              <rect x="165" y="202" width="380" height="18" rx="6" fill="url(#deskGrad)"/>
+              <rect x="185" y="220" width="12" height="125" fill="#475569"/>
+              <rect x="515" y="220" width="12" height="125" fill="#475569"/>
+              <!-- Canaleta de cables -->
+              <rect x="255" y="222" width="150" height="14" rx="5" fill="#0f172a" stroke="#a5b4fc" stroke-width="2"/>
+              <path d="M320 202 C320 214, 300 215, 295 224" fill="none" stroke="#38bdf8" stroke-width="3"/>
+              <text x="330" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Canaleta y cables ordenados</text>
+            </g>
+            <!-- Teclado y mouse -->
+            <g class="hotspot" data-spot="teclado">
+              <rect x="245" y="186" width="105" height="14" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+              <ellipse cx="382" cy="193" rx="14" ry="8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+              <text x="320" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#a5b4fc">Teclado y mouse</text>
+            </g>
+            <!-- Silla ergonómica -->
+            <g class="hotspot" data-spot="silla">
+              <rect x="115" y="112" width="18" height="126" rx="8" fill="#7c3aed"/>
+              <ellipse cx="124" cy="168" rx="13" ry="22" fill="#c4b5fd" opacity="0.85"/>
+              <rect x="115" y="234" width="84" height="14" rx="6" fill="#5b21b6"/>
+              <line x1="155" y1="248" x2="155" y2="335" stroke="#475569" stroke-width="7"/>
+              <line x1="115" y1="336" x2="195" y2="336" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+              <text x="124" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Silla lumbar</text>
+            </g>
+            <!-- Persona / Ángulos 90° -->
+            <g class="hotspot" data-spot="postura">
+              <circle cx="176" cy="116" r="18" fill="#fDBA74" stroke="#9a3412" stroke-width="2"/>
+              <path d="M176 134 L176 218 L238 218 L238 296" fill="none" stroke="#ea580c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M176 154 L224 176 L262 192" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Reposapiés / piso -->
+              <rect x="216" y="296" width="54" height="10" rx="4" fill="#10b981"/>
+              <circle cx="238" cy="218" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+              <circle cx="238" cy="296" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+              <text x="218" y="326" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Ángulos de 90° y pies apoyados</text>
+            </g>
+          </svg>
+          <div class="spot-chips" id="spotChips"></div>
+        </div>
+
+        <div class="card puesto-detalle" id="puestoDetalle"></div>
+      </div>
+
+      <h3>Lista rápida de medidas ergonómicas</h3>
+      <ul class="medidas">
+        <li>Monitor con el borde superior a la altura de los ojos, a 50–70 cm.</li>
+        <li>Codos y rodillas a 90°, pies apoyados en el piso o reposapiés.</li>
+        <li>Respaldo con soporte lumbar y silla regulable.</li>
+        <li>Luz natural lateral, sin reflejos en la pantalla.</li>
+        <li>Teclado y mouse ergonómicos con apoyo de muñecas.</li>
+        <li>Cables en canaleta, fuera de las zonas de paso.</li>
+      </ul>
+    </section>
+
+    <section id="plano">
+      <h2>Plano 3D</h2>
+      <p class="lead">Maqueta editable de la oficina con rutas de evacuación y señalética. <a href="plano.html" target="_blank">Abrir en pantalla completa ↗</a></p>
+      <iframe class="plano" src="plano.html" title="Plano 3D"></iframe>
+    </section>
+
+    <section id="chequeo">
+      <h2>Lista de chequeo QA</h2>
+      <p class="nota">Tus marcas se guardan en este navegador.</p>
+      <div id="qa"></div>
+      <div class="barra"><div id="qaBar"></div></div>
+      <p id="qaTxt"></p>
+    </section>
+  </main>
+
+  <div id="lb" hidden>
+    <div class="lbc">
+      <button class="lbx" id="lbX" aria-label="Cerrar">✕</button>
+      <button class="lbn l" id="lbP" aria-label="Anterior">‹</button>
+      <button class="lbn r" id="lbN" aria-label="Siguiente">›</button>
+      <div id="lbBody"></div>
+    </div>
+  </div>
+
+  <script src="peligros.js"></script>
+  <script src="glosario.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
