@@ -95,24 +95,25 @@ function glo(){
 $('#gBus').oninput=glo;glo();
 
 // Pausas activas (4 ejercicios por pausa + 4 imágenes por pausa)
+// pausas01 = Manos, pausas02 = Tronco, pausas03 = Vista
 const RUT={
   Manos:[
-    ["Abre y cierra los puños",20,"img/pausa_manos_01.png","Extiende bien los dedos al abrir y cierra con suavidad sin forzar."],
-    ["Rota las muñecas en círculos",20,"img/pausa_manos_02.png","Haz 10 giros hacia afuera y 10 hacia adentro para liberar tensión del teclado."],
-    ["Estira cada dedo hacia atrás",20,"img/pausa_manos_03.png","Con la mano contraria, lleva suavemente los dedos hacia atrás sin generar dolor."],
-    ["Sacude suavemente las manos",15,"img/pausa_manos_04.png","Relaja antebrazos y muñecas soltando la tensión acumulada al digitar."]
+    ["Abre y cierra los puños",20,"img/pausas01_01.jpeg","Extiende bien los dedos al abrir y cierra con suavidad sin forzar."],
+    ["Rota las muñecas en círculos",20,"img/pausas01_02.jpeg","Haz 10 giros hacia afuera y 10 hacia adentro para liberar tensión del teclado."],
+    ["Estira cada dedo hacia atrás",20,"img/pausas01_03.jpeg","Con la mano contraria, lleva suavemente los dedos hacia atrás sin generar dolor."],
+    ["Sacude suavemente las manos",15,"img/pausas01_04.jpeg","Relaja antebrazos y muñecas soltando la tensión acumulada al digitar."]
   ],
   Tronco:[
-    ["Cuello: inclina la cabeza a cada lado",20,"img/pausa_tronco_01.png","Mantén los hombros abajo y evita movimientos bruscos al inclinar la cabeza."],
-    ["Hombros: círculos hacia atrás",20,"img/pausa_tronco_02.png","Abre el pecho y lleva los hombros atrás para contrarrestar la postura frente al monitor."],
-    ["Entrelaza las manos y estira los brazos al frente",20,"img/pausa_tronco_03.png","Alarga la espalda y respira profundo mientras estiras brazos y escápulas."],
-    ["Gira el tronco sentado a cada lado",25,"img/pausa_tronco_04.png","Apoya los pies firmes en el suelo y gira suavemente el torso manteniendo la cadera estable."]
+    ["Cuello: inclina la cabeza a cada lado",20,"img/pausas02_01 (2).jpeg","Mantén los hombros abajo y evita movimientos bruscos al inclinar la cabeza."],
+    ["Hombros: círculos hacia atrás",20,"img/pausas02_02.jpeg","Abre el pecho y lleva los hombros atrás para contrarrestar la postura frente al monitor."],
+    ["Entrelaza las manos y estira los brazos al frente",20,"img/pausas02_03.jpeg","Alarga la espalda y respira profundo mientras estiras brazos y escápulas."],
+    ["Gira el tronco sentado a cada lado",25,"img/pausas02_04.jpeg","Apoya los pies firmes en el suelo y gira suavemente el torso manteniendo la cadera estable."]
   ],
   Vista:[
-    ["Parpadea con fuerza durante 10 segundos",10,"img/pausa_vista_01.png","Rehidrata la superficie ocular tras mirar pantallas de desarrollo o código."],
-    ["Mira lejos, a 6 metros",20,"img/pausa_vista_02.png","Enfoca un punto lejano para descansar el músculo ciliar (regla 20-20-20)."],
-    ["Dibuja un 8 con la mirada",20,"img/pausa_vista_03.png","Mueve los ojos lentamente trazando un 8 horizontal sin mover la cabeza."],
-    ["Cubre los ojos con las palmas",20,"img/pausa_vista_04.png","Forma una copa suave con las palmas sin presionar los párpados y respira."]
+    ["Parpadea con fuerza durante 10 segundos",10,"img/pausas03_01.jpeg","Rehidrata la superficie ocular tras mirar pantallas de desarrollo o código."],
+    ["Mira lejos, a 6 metros",20,"img/pausas03_02.jpeg","Enfoca un punto lejano para descansar el músculo ciliar (regla 20-20-20)."],
+    ["Dibuja un 8 con la mirada",20,"img/pausas03_03.jpeg","Mueve los ojos lentamente trazando un 8 horizontal sin mover la cabeza."],
+    ["Cubre los ojos con las palmas",20,"img/pausas03_04.jpeg","Forma una copa suave con las palmas sin presionar los párpados y respira."]
   ]
 };
 let rut='Manos',rT=null,rIdx=0;
@@ -174,7 +175,7 @@ const FLUJOGRAMAS=[
   {
     id:"corto",
     label:"(a) Corto circuito en estación o rack",
-    src:"img/flujograma_corto.png",
+    src:"img/flujo_corto.jpeg",
     alt:"Flujograma BPMN/UML de respuesta ante corto circuito en estación o rack",
     resumen:"Actuación inmediata ante chispas, olor a quemado, sobrecarga o falla eléctrica en puesto de trabajo o rack TI.",
     carriles:[
@@ -187,7 +188,7 @@ const FLUJOGRAMAS=[
   {
     id:"incendio",
     label:"(b) Incendio en sala de servidores o equipos eléctricos",
-    src:"img/flujograma_incendio.png",
+    src:"img/flujo_incendios.jpeg",
     alt:"Flujograma BPMN/UML de respuesta ante incendio en sala de servidores o equipos eléctricos",
     resumen:"Protocolo de control inicial con extintor apto (CO2 / agente limpio), corte eléctrico y evacuación segura en cuarto de servidores o equipos.",
     carriles:[
@@ -200,8 +201,7 @@ const FLUJOGRAMAS=[
   {
     id:"sismo",
     label:"(c) Evacuación sísmica",
-    src:"img/flujograma_sismo.png",
-    fallbackSrc:"img/flujograma.png",
+    src:"img/flujograma.png",
     alt:"Flujograma BPMN/UML de evacuación sísmica",
     resumen:"Respuesta ordenada durante y después de un sismo: protección en sitio seguro, corte de servicios críticos y evacuación al punto de encuentro.",
     carriles:[
@@ -214,7 +214,7 @@ const FLUJOGRAMAS=[
   {
     id:"emergencia",
     label:"(d) Emergencia médica / Atención de lesionado",
-    src:"img/flujograma_emergencia.png",
+    src:"img/flujo_emergencia_medica.jpeg",
     alt:"Flujograma BPMN/UML de respuesta ante emergencia médica o accidente laboral",
     resumen:"Flujo de auxilio inicial, reporte SST/ARL y traslado asistido ante caída, golpe, malestar o accidente en jornada.",
     carriles:[
