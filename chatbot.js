@@ -46,7 +46,19 @@ if(!text) return;
 addMessage(input.value,"user");
 
 let response =
-"No encontré una respuesta para esa consulta.\n\nPrueba con:\nAccidente\nIncidente\nCOPASST\nAcoso laboral\nTeletrabajo";
+`❓ No encontré una respuesta para esa consulta.
+
+Prueba preguntando:
+
+• Accidente laboral
+• Incidente de trabajo
+• COPASST
+• Acoso laboral
+• Prestaciones ATEL
+• Teletrabajo
+• Fatiga visual
+• Túnel carpiano
+• Pausas activas`;
 
 for(let intent of intents){
 
