@@ -277,5 +277,47 @@
   <script src="peligros.js"></script>
   <script src="glosario.js"></script>
   <script src="app.js"></script>
+  <!-- CHATBOT SST -->
+
+<button id="chatbotBtn">
+🤖
+</button>
+
+<div id="chatbotWindow">
+
+  <div class="chat-header">
+    🛡️ Asistente SST
+  </div>
+
+  <div id="chatMessages">
+
+    <div class="bot-message">
+      Hola 👋 soy el Asistente SST.
+
+      Puedo ayudarte con:
+
+      ✅ Accidentes
+      ✅ Incidentes
+      ✅ COPASST
+      ✅ Acoso laboral
+      ✅ ATEL
+      ✅ Teletrabajo
+    </div>
+
+  </div>
+
+  <div class="chat-input">
+
+    <input
+      type="text"
+      id="userInput"
+      placeholder="Escribe tu consulta..."
+    >
+
+    <button onclick="sendMessage()">
+      Enviar
+    </button>
+
+  </div>
 </body>
 </html>
